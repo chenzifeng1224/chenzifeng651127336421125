@@ -5,9 +5,9 @@ import shutil  # 导入shutil模块，提供了一些高级的文件操作功能
 prefix = "Scene_"  # 定义一个变量prefix，存储要添加的前缀字符串
 
 # 获取目标文件夹中的所有图片文件
-image_folder = "D:/文件/gif_Loca/34/"  # 设置图片文件夹路径
+image_folder = "C:/Users/34733/Downloads/GIF"  # 设置图片文件夹路径
 files = os.listdir(image_folder)  # 列出文件夹中的所有文件和子文件夹
-image_files = [f for f in files if f.endswith(".gif")]  # 筛选出所有以.jpg结尾的文件，存储在image_files列表中
+image_files = [f for f in files if f.endswith(".gif")]  # 筛选出所有以.gif结尾的文件，存储在image_files列表中
 
 # 循环处理每个文件，添加前缀
 for filename in image_files:  # 遍历筛选出的图片文件列表

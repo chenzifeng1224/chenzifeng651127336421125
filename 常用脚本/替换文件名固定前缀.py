@@ -6,7 +6,7 @@ import os
 '''
 
 # 源文件夹路径
-source_folder = "D:/文件/gif_Loca/34/"
+source_folder = "C:/Users/34733/Downloads/GIF"
 
 # 遍历源文件夹中的文件
 for filename in os.listdir(source_folder):
@@ -15,8 +15,8 @@ for filename in os.listdir(source_folder):
     if index != -1:
         # 获取下划线后面的部分
         suffix = filename[index+1:]
-        # 构造新的文件名
-        new_filename = "gs_" + suffix
+        # 构造新的文件名,如下，需要带上下划线
+        new_filename = "964964_" + suffix
         # 源文件的完整路径
         source_path = os.path.join(source_folder, filename)
         # 新文件的完整路径

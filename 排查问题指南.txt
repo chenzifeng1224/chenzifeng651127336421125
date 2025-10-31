@@ -1,0 +1,103 @@
+===============================================
+  扣子API调用问题排查指南
+===============================================
+
+【第1步】开启调试模式
+---------------------
+1. 打开HTML页面
+2. 点击右上角 "⚙️ 配置"
+3. 将 "调试模式" 改为 "开启"
+4. 点击 "保存配置"
+
+
+【第2步】查看浏览器控制台
+-------------------------
+1. 按 F12 打开开发者工具
+2. 切换到 "Console"（控制台）标签
+3. 发送一条消息
+4. 查看控制台输出的日志
+
+
+【第3步】根据日志诊断问题
+-------------------------
+
+■ 如果看到：❌ API错误响应: Failed to fetch
+  → 问题：CORS跨域
+  → 解决：双击运行 "启动本地服务器.bat"
+         然后访问 http://localhost:8000/产品经理问答模型.html
+
+
+■ 如果看到：API请求失败 (401)
+  → 问题：Token无效
+  → 解决：
+    1. 访问 https://www.coze.cn/
+    2. 点击头像 → 个人设置 → API密钥
+    3. 创建新Token（格式：pat_xxxxxx）
+    4. 重新配置
+
+
+■ 如果看到：API请求失败 (404)
+  → 问题：Bot ID错误
+  → 解决：
+    1. 访问 https://www.coze.cn/
+    2. 进入Bot详情页
+    3. 复制正确的Bot ID
+    4. 重新配置
+
+
+■ 如果看到：📦 收到事件: conversation.message.delta
+  → 说明：API调用成功！正在接收消息
+  → 检查：是否显示了AI回复？
+
+
+■ 如果看到：⚠️ 未收到任何消息内容
+  → 问题：Bot没有回复
+  → 解决：
+    1. 在扣子平台测试Bot是否正常
+    2. 检查Bot是否添加了知识库/技能
+    3. 尝试问一个简单的问题，如"你好"
+
+
+【第4步】常见问题快速检查清单
+-----------------------------
+□ Token格式正确（pat_开头）
+□ Bot ID正确（纯数字）
+□ Bot已发布
+□ 通过HTTP服务器访问（http://localhost:8000）
+□ 调试模式已开启
+□ 浏览器控制台已打开（F12）
+□ 网络连接正常
+□ 能访问 https://api.coze.cn
+
+
+【第5步】测试API连接】
+----------------------
+在浏览器控制台运行以下代码测试：
+
+fetch('https://api.coze.cn/v3/chat', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer 你的Token'
+  },
+  body: JSON.stringify({
+    bot_id: '你的BotID',
+    user_id: 'test_user',
+    stream: false,
+    additional_messages: [{
+      role: 'user',
+      content: '你好',
+      content_type: 'text'
+    }]
+  })
+}).then(r => r.json()).then(d => console.log(d))
+
+
+【获取帮助】
+-----------
+如果以上步骤都无法解决：
+1. 截图控制台的完整错误信息
+2. 提供Token和Bot ID的格式（隐藏敏感部分）
+3. 说明具体的错误提示
+
+官方文档：https://www.coze.cn/open/docs

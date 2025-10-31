@@ -1,0 +1,545 @@
+<style>
+    /* 瀑布流容器 */
+    .video-masonry {
+        display: block;
+        column-count: 5;
+        column-gap: 20px;
+        max-width: 1600px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 10px;
+        box-sizing: border-box;
+    }
+
+    /* 瀑布流项目 */
+    .masonry-item {
+        break-inside: avoid;
+        margin-bottom: 20px;
+        display: inline-block;
+        width: 100%;
+        box-sizing: border-box;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+
+
+    /* 视频容器 - 支持横竖向视频混排 */
+    .video-container {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        background: #000;
+    }
+
+    /* 固定宽度，高度根据视频比例自适应 */
+    .masonry-item video {
+        width: 100%;
+        height: auto;
+        display: block;
+        object-fit: contain;
+        /* 保持视频原始比例 */
+        transition: transform 0.5s ease;
+    }
+
+
+
+    /* 响应式设计 */
+    @media only screen and (max-width: 1200px) {
+        .video-masonry {
+            column-count: 4;
+        }
+    }
+
+    @media only screen and (max-width: 992px) {
+        .video-masonry {
+            column-count: 3;
+        }
+    }
+
+    @media only screen and (max-width: 768px) {
+        body {
+            padding: 10px;
+        }
+
+        .video-masonry {
+            column-count: 2;
+            column-gap: 15px;
+            padding: 5px;
+        }
+
+        .masonry-item {
+            margin-bottom: 15px;
+        }
+
+
+    }
+
+    @media only screen and (max-width: 480px) {
+        .video-masonry {
+            column-count: 1;
+        }
+    }
+
+    /* 播放按钮样式 - 适配不同比例视频 */
+    .video-container {
+        position: relative;
+    }
+
+    .play-button {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 60px;
+        height: 60px;
+        background: rgba(0, 0, 0, 0.7);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+        pointer-events: none;
+        z-index: 10;
+    }
+
+
+
+    .play-button::after {
+        content: '';
+        width: 0;
+        height: 0;
+        border-top: 12px solid transparent;
+        border-bottom: 12px solid transparent;
+        border-left: 20px solid white;
+        margin-left: 3px;
+    }
+</style>
+
+
+
+<div class="video-masonry">
+
+    <!-- 从下面这开始复制 -->
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/2a5936adc87b46f09fd302799ebca58d.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+    <!-- 复制上面这一段然后下一行粘贴并替换视频链接 -->
+
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/8e2baf7917154fbbbee26fee42f7a0ef.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/30ab071df2b3458c8e0c504adce28e51.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/16e3c7d1836b4ecabe6a1e7b2db7607d.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/0f0cbd4564284221aa319c79cf8de5ac.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/7865e41c0c9a4023a9afbef581c5e36b.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/942a01a3a5ff479e9449c51346924adb.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/81f452d5e6944028b970a1b9042a447a.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/a03785c9da60464e8670dbdf816780a7.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/4e5d761498ea456baf1e9e74bad79c93.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/2e443713d2e0461d8349fe8aa879df6d.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/a91d9a78b6be421bbd2a019574f5b58d.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/ef382e7d30da42c2ab963d46ead9fff7.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/26ba790e703d450eb00371acb8f09875.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/cda20d936b464a118cd7782728b8d0f2.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/3b1c365fe35d4b798b3d97f6748f5363.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/0009c15c1dca4f96b083bb76bb442346.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/a4b3bcf54ad94595911cbdb9569afc67.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/f17b371ba17b458cb61260c88ba1c1ae.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/80a8ffecb3444b0191df93ad80f9992f.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/a2a03131634e4b908b1c9731e0bd4298.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/46acdf2cec0b4be8ae8017c5dea19d51.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/abfbd65cdf6e4a30a8122122cca03102.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/c6e31f12c75b4ad5b95d413ca0c4f219.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/8455b4989c79487e897f75fd23ee2871.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/e643fb8554214d948415cf9e83a14227.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/b2852794f6884c5b9aeb70caebe4af15.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/8b9e2608601e4255ab4f511084af8716.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/c131b6ae0ae24c41b805d58a31d3f813.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <!-- 树顶星 -->
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/a3df0eae1a7a43deb4a3362238504d30.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/09ca099c8ac4442cb42a1bb1cc8ba65b.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/18ad13e562b34f48ab8b1441872732c6.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/65558a3e256548e193d194d8e88cc836.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+
+    <div class="masonry-item">
+        <div class="video-container">
+            <video controls>
+                <source src="https://cdn.shopify.com/videos/c/o/v/7a8879f27b8843da86fa871ac9aa5721.mp4"
+                    type="video/mp4">
+                Your browser does not support video playback
+            </video>
+            <div class="play-button"></div>
+        </div>
+    </div>
+    
+    
+</div>
+
+
+
+<script>
+// 视频随机排序功能
+(function() {
+    // 页面加载完成后随机排序视频
+    document.addEventListener('DOMContentLoaded', function() {
+        const videoMasonry = document.querySelector('.video-masonry');
+        if (!videoMasonry) return;
+        
+        // 获取所有视频项目
+        const videoItems = Array.from(videoMasonry.querySelectorAll('.masonry-item'));
+        
+        // 如果视频数量少于2个，不需要排序
+        if (videoItems.length < 2) return;
+        
+        // Fisher-Yates 洗牌算法实现随机排序
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        // 随机排序视频项目
+        const shuffledItems = shuffleArray([...videoItems]);
+        
+        // 清空容器并重新添加随机排序后的视频
+        videoMasonry.innerHTML = '';
+        shuffledItems.forEach(item => {
+            videoMasonry.appendChild(item);
+        });
+        
+        console.log('视频已随机排序，共' + videoItems.length + '个视频');
+    });
+})();
+</script>

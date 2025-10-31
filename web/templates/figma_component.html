@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Figma设计稿实现</title>
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    <script>
+        tailwind.config = {
+            mode: 'jit',
+            important: true,
+        }
+    </script>
+</head>
+<body class="bg-white">
+    <main class="w-[442px] h-[844px] overflow-hidden box-border flex flex-col items-start">
+        <!-- 顶部图片 -->
+        <img src="./assets/image_1.png" 
+             alt="装饰图片1" 
+             class="w-[136px] h-[136px] mt-[121px] ml-[99px]">
+        
+        <!-- 中间图片 -->
+        <img src="./assets/image_1.png" 
+             alt="装饰图片2" 
+             class="w-[136px] h-[136px] mt-[128px] ml-[183px]">
+        
+        <!-- 底部图片组 -->
+        <div class="w-[341px] h-[136px] mt-[79px] ml-[72px] flex justify-start items-center">
+            <img src="./assets/image_1.png" 
+                 alt="装饰图片3" 
+                 class="w-[136px] h-[136px]">
+            
+            <img src="./assets/image_1.png" 
+                 alt="装饰图片4" 
+                 class="w-[136px] h-[136px] ml-[69px]">
+        </div>
+    </main>
+</body>
+</html>

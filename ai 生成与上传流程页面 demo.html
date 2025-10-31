@@ -1,0 +1,1680 @@
+<html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>蓝牙点阵屏 AI 控制</title>
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- GSAP 动画库 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3B82F6',
+            secondary: '#6366F1',
+            accent: '#10B981',
+            dark: '#1E293B',
+            light: '#F8FAFC',
+            'primary-dark': '#2563EB',
+            'secondary-dark': '#4F46E5',
+            'accent-dark': '#059669',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'bounce-slow': 'bounce 2s infinite',
+            'spin-slow': 'spin 3s linear infinite',
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .text-shadow {
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .text-shadow-lg {
+        text-shadow: 0 4px 8px rgba(0,0,0,0.12), 0 2px 4px rgba(0,0,0,0.08);
+      }
+      .bg-gradient-primary {
+        background: linear-gradient(135deg, #3B82F6 0%, #6366F1 100%);
+      }
+      .bg-gradient-dark {
+        background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      }
+      .transition-all-300 {
+        transition: all 300ms ease-in-out;
+      }
+      .glass-effect {
+        backdrop-filter: blur(10px);
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+      .matrix-grid {
+        background-size: 20px 20px;
+        background-image: 
+          linear-gradient(to right, rgba(59, 130, 246, 0.1) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(59, 130, 246, 0.1) 1px, transparent 1px);
+      }
+    }
+    
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a1a1a1;
+    }
+    
+    /* 动画效果 */
+    .fade-in {
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .pulse-dot {
+      animation: pulseDot 2s infinite;
+    }
+    
+    @keyframes pulseDot {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+    }
+    
+    /* 点阵屏效果 */
+    .matrix-display {
+      image-rendering: pixelated;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: crisp-edges;
+    }
+    
+    /* 步骤指示器样式 */
+    .step-indicator {
+      position: relative;
+    }
+    
+    .step-indicator::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: -25px;
+      width: 20px;
+      height: 2px;
+      background-color: #CBD5E1;
+      transform: translateY(-50%);
+    }
+    
+    .step-indicator:first-child::before {
+      display: none;
+    }
+    
+    .step-indicator.active .step-number {
+      background-color: #3B82F6;
+      color: white;
+    }
+    
+    .step-indicator.completed .step-number {
+      background-color: #10B981;
+      color: white;
+    }
+    
+    .step-indicator.completed::before {
+      background-color: #10B981;
+    }
+    
+    /* 自定义滑块样式 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 5px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #3B82F6;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb:hover {
+      background: #2563EB;
+      transform: scale(1.1);
+    }
+    
+    /* 加载动画 */
+    .loader {
+      border: 3px solid rgba(59, 130, 246, 0.1);
+      border-radius: 50%;
+      border-top: 3px solid #3B82F6;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* 蓝牙连接动画 */
+    .bluetooth-animation {
+      position: relative;
+      width: 30px;
+      height: 30px;
+    }
+    
+    .bluetooth-animation::before,
+    .bluetooth-animation::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+    }
+    
+    .bluetooth-animation::before {
+      top: 0;
+      border-width: 10px 15px 0 15px;
+      border-color: #3B82F6 transparent transparent transparent;
+    }
+    
+    .bluetooth-animation::after {
+      top: 10px;
+      border-width: 0 15px 15px 15px;
+      border-color: transparent transparent #3B82F6 transparent;
+    }
+    
+    .bluetooth-animation.connected::before,
+    .bluetooth-animation.connected::after {
+      animation: bluetoothPulse 1.5s infinite;
+    }
+    
+    @keyframes bluetoothPulse {
+      0% { opacity: 0.7; }
+      50% { opacity: 1; transform: scale(1.05); }
+      100% { opacity: 0.7; }
+    }
+    
+    /* 关键词标签样式 */
+    .keyword-tag {
+      transition: all 0.2s ease;
+    }
+    
+    .keyword-tag:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    
+    /* 风格选择卡片 */
+    .style-card {
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .style-card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .style-card.selected {
+      border-color: #3B82F6;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    }
+    
+    /* 图片预览区域 */
+    .preview-container {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      background-color: #0F172A;
+    }
+    
+    .preview-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(99, 102, 241, 0.05) 100%);
+      pointer-events: none;
+    }
+    
+    /* 点阵化效果预览 */
+    .matrix-preview {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 120px;
+      height: 120px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid #1E293B;
+      background-color: #0F172A;
+      z-index: 10;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    
+    /* 历史记录卡片 */
+    .history-card {
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    
+    .history-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+    
+    /* 蓝牙设备列表 */
+    .device-item {
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    
+    .device-item:hover {
+      background-color: rgba(59, 130, 246, 0.05);
+    }
+    
+    .device-item.connected {
+      border-left: 3px solid #10B981;
+    }
+    
+    /* 进度条样式 */
+    .progress-bar {
+      height: 6px;
+      border-radius: 3px;
+      background-color: #e2e8f0;
+      overflow: hidden;
+    }
+    
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      background-color: #3B82F6;
+      transition: width 0.3s ease;
+    }
+    
+    /* 自定义按钮动画 */
+    .btn-animated {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn-animated::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background-color: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s ease, height 0.6s ease;
+    }
+    
+    .btn-animated:hover::after {
+      width: 300px;
+      height: 300px;
+    }
+    
+    /* 步骤切换动画 */
+    .step-content {
+      transition: all 0.5s ease;
+    }
+    
+    .step-content.hidden {
+      opacity: 0;
+      transform: translateX(20px);
+      height: 0;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="bg-gradient-dark min-h-screen text-light font-sans">
+  <!-- 顶部导航栏 -->
+  <header class="bg-dark bg-opacity-80 backdrop-blur-md sticky top-0 z-50 border-b border-gray-800">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <div class="w-10 h-10 rounded-lg bg-gradient-primary flex items-center justify-center">
+          <i class="fa fa-lightbulb-o text-white text-xl"></i>
+        </div>
+        <h1 class="text-xl font-bold text-white">点阵屏 AI 控制</h1>
+      </div>
+      <div class="flex items-center space-x-4">
+        <button id="bluetoothBtn" class="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-gray-800 hover:bg-gray-700 transition-all-300">
+          <div id="bluetoothIcon" class="bluetooth-animation"></div>
+          <span id="bluetoothStatus" class="text-sm">未连接</span>
+        </button>
+        <button id="historyBtn" class="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition-all-300">
+          <i class="fa fa-history text-gray-300"></i>
+        </button>
+        <button id="settingsBtn" class="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition-all-300">
+          <i class="fa fa-cog text-gray-300"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="container mx-auto px-4 py-6">
+    <!-- 步骤指示器 -->
+    <div class="flex justify-between items-center mb-8 max-w-3xl mx-auto">
+      <div class="step-indicator active flex flex-col items-center" data-step="1">
+        <div class="step-number w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center mb-2">1</div>
+        <span class="text-xs text-center">输入描述</span>
+      </div>
+      <div class="step-indicator flex flex-col items-center" data-step="2">
+        <div class="step-number w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center mb-2">2</div>
+        <span class="text-xs text-center">生成图像</span>
+      </div>
+      <div class="step-indicator flex flex-col items-center" data-step="3">
+        <div class="step-number w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center mb-2">3</div>
+        <span class="text-xs text-center">预览确认</span>
+      </div>
+      <div class="step-indicator flex flex-col items-center" data-step="4">
+        <div class="step-number w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center mb-2">4</div>
+        <span class="text-xs text-center">发送设备</span>
+      </div>
+      <div class="step-indicator flex flex-col items-center" data-step="5">
+        <div class="step-number w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center mb-2">5</div>
+        <span class="text-xs text-center">播放完成</span>
+      </div>
+    </div>
+
+    <!-- 步骤内容区 -->
+    <div class="max-w-3xl mx-auto">
+      <!-- 步骤 1: 输入描述 -->
+      <div id="step1" class="step-content fade-in">
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold mb-4 text-white">生成你想要的图像</h2>
+          <p class="text-gray-400 mb-6">描述你想要在点阵屏上显示的图像，AI 将为你生成并优化显示效果</p>
+          
+          <div class="relative relative mb-4">
+            <textarea id="descriptionInput" rows="4" placeholder="例如：一只可爱的像素风格猫咪，蓝色背景，适合LED点阵屏显示" class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none text-white resize-none"></textarea>
+            <div id="charCount" class="absolute bottom-2 right-3 text-xs text-gray-500">0/200</div>
+          </div>
+          
+          <div id="keywordsContainer" class="mb-6">
+            <h3 class="text-sm font-medium text-gray-400 mb-2">提取的关键词</h3>
+            <div id="keywordsList" class="flex flex-wrap gap-2">
+              <!-- 关键词标签将通过JS动态添加 -->
+            </div>
+          </div>
+          
+          <div class="mb-6">
+            <h3 class="text-sm font-medium text-gray-400 mb-3">选择艺术风格</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="style-card selected rounded-lg border border-gray-700 p-3 flex flex-col items-center">
+                <div class="w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center mb-2">
+                  <i class="fa fa-paint-brush text-white"></i>
+                </div>
+                <span class="text-xs text-center">像素艺术</span></div>
+              </div>
+              <div class="style-card rounded-lg border border-gray-700 p-3 flex flex-col items-center">
+                <div class="w-12 h-12 rounded-full bg-purple-500 flex items-center justify-center mb-2">
+                  <i class="fa fa-magic text-white"></i>
+                </div>
+                <span class="text-xs text-center">抽象艺术</span>
+              </div>
+              <div class="style-card rounded-lg-lg border border-gray-700 p-3 flex flex-col items-center">
+                <div class="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center mb-2">
+                  <i class="fa fa-tree text-white"></i>
+                </div>
+                <span class="text-xs text-center">自然风景</span>
+              </div>
+              <div class="style-card rounded-lg-lg border border-gray-700 p-3 flex flex-col flex-col items-center">
+                <div class="w-12 h-12 rounded-full bg-red-500 flex items-center justify-center mb-2">
+                  <i class="fa fa-gamepad text-white"></i>
+                </div>
+                <span class="text-xs text-center">游戏风格</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="mb-6">
+            <h3 class="text-sm font-medium-medium text-gray-400 mb-3">图像参数调整</h3>
+            
+            <div class="mb-4">
+              <div class="flex justify justify-between mb-1">
+                <span class="text-xs text-gray-400">亮度</span>
+                <span id="brightnessValue" class="text-xs text-gray-400">50%</span>
+              </div>
+              <input type="range" id="brightnessSlider" min="0" max="100" value="50" class="w-full">
+            </div>
+            
+            <div class="mb-4">
+              <div class="flex justify-between mb-1">
+                <span class="text-xs text-gray-400">对比度</span>
+                <span id="contrastValue" class="text-xs text-gray-400">50%</span>
+              </div>
+              <input type="range" id="contrastSlider" min="0" max="100" value="50" class="w-full">
+            </div>
+            
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-xs text-gray-400">点阵密度</span>
+                <span id="densityValue" class="text-xs text-gray-400">中等</span>
+              </div>
+              <input type="range" id="densitySlider" min="1" max="3" value="2" class="w-full">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 步骤 2: 生成图像 -->
+      <div id="step2" class="step-content hidden">
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold mb-4 text-white">正在生成图像</h2>
+          <p class="text-gray-400 mb-6">AI 正在根据你的描述生成适合点阵屏显示的图像，请稍候...</p>
+          
+          <div class="bg-gray-800 rounded-lg p-6 flex flex flex-col items-center">
+            <div class="loader mb-4"></div>
+            <p id="generationStatus" class="text-center text-gray-400 mb-2">正在调用 AI 生成图像...</p>
+            <div class="w-full max-w-md">
+              <div class="flex justify-between text-xs text-gray-500 mb-1">
+                <span>0%</span>
+                <span id="progressPercent">0%</span>
+                <span>100%</span>
+              </div>
+              <div class="progress-bar">
+                <div id="progressBarFill" class="progress-bar-fill" style="width: 0%"></div>
+              </div>
+            </div>
+            <p id="estimatedTime" class="text-xs text-gray-500 mt-3">预计剩余时间: 计算中...</p>
+          </div>
+          
+          <div class="mt-6 flex justify-between">
+            <button id="cancelGenerationBtn" class="px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 transition-all-300">
+              取消
+            </button>
+            <!-- 下一步按钮将在生成完成后显示 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 步骤 3: 预览确认 -->
+      <div id="step3" class="step-content hidden">
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold mb-4 text-white">预览生成的图像</h2>
+          <p class="text-gray-400 mb-6">图像已生成完成，你可以预览效果并进行调整</p>
+          
+          <div class="preview-container mb-6 aspect-video flex items-center justify-center">
+            <img id="generatedImage" src="" alt="生成的图像" class="max-w-full max-h-full object-contain matrix-display">
+            <div class="matrix-preview">
+              <img id="matrixPreviewImage" src="" alt="点阵屏预览" class="w-full h-full object-cover matrix-display">
+            </div>
+          </div>
+          
+          <div class="mb-6">
+            <h3 class="text-sm font-medium text-gray-400 mb-3">图像调整</h3>
+            
+            <div class="mb-4">
+              <div class="flex justify-between mb-1">
+                <span class="text-xs text-gray-400">亮度</span>
+                <span id="previewBrightnessValue" class="text-xs text-gray-400">50%</span>
+              </div>
+              <input type="range" id="previewBrightnessSlider" min="0" max="100" value="50" class="w-full">
+            </div>
+            
+            <div class="mb-4">
+              <div class="flex justify-between mb-1">
+                <span class="text-xs text-gray-400">对比度</span>
+                <span id="previewContrastValue" class="text-xs text-gray-400">50%</span>
+              </div>
+              <input type="range" id="previewContrastSlider" min="0" max="100" value="50" class="w-full">
+            </div>
+            
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-xs text-gray-400">点阵密度</span>
+                <span id="previewDensityValue" class="text-xs text-gray-400">中等</span>
+              </div>
+              <input type="range" id="previewDensitySlider" min="1" max="3" value="2" class="w-full">
+            </div>
+          </div>
+          
+          <div class="flex justify-between">
+            <button id="regenerateBtn" class="px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 transition-all-300">
+              <i class="fa fa-refresh mr-2"></i>重新生成
+            </button>
+            <button id="sendToDeviceBtn" class="px-4 py-2 rounded-lg bg-gradient-primary hover:bg-primary-dark transition-all-300 btn-animated">
+              发送到设备 <i class="fa fa-arrow-right ml-2"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 步骤 4: 发送设备 -->
+      <div id="step4" class="step-content hidden">
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold mb-4 text-white">发送到设备</h2>
+          <p class="text-gray-400 mb-6">选择要连接的蓝牙点阵屏设备，并发送生成的图像</p>
+          
+          <div class="bg-gray-800 rounded-lg p-6 mb-6">
+            <h3 class="text-lg font-medium text-white mb-4">选择设备</h3>
+            
+            <div id="devicesList" class="space-y-3 mb-6">
+              <!-- 设备列表将通过JS动态添加 -->
+              <div class="device-item p-3 rounded-lg border border-gray-700 flex justify-between items-center">
+                <div class="flex items-center">
+                  <div class="w-2 h-2 rounded-full bg-gray-500 mr-2"></div>
+                  <div>
+                    <div class="font-medium">点阵屏-客厅</div>
+                    <div class="text-xs text-gray-500">未连接</div>
+                  </div>
+                </div>
+                <div class="text-xs text-gray-500">距离: 未知</div>
+              </div>
+              <div class="device-item p-3 rounded-lg border border-gray-700 flex justify-between items-center">
+                <div class="flex items-center">
+                  <div class="w-2 h-2 rounded-full bg-gray-500 mr-2"></div>
+                  <div>
+                    <div class="font-medium">点阵屏-卧室</div>
+                    <div class="text-xs text-gray-500">未连接</div>
+                  </div>
+                </div>
+                <div class="text-xs text-gray-500">距离: 未知</div>
+              </div>
+            </div>
+            
+            <button id="scanDevicesBtn" class="w-full py-2 rounded-lg bg-gray-700 hover:bg-gray-600 transition-all-300 mb-4">
+              <i class="fa fa-search mr-2"></i>扫描设备
+            </button>
+            
+            <div id="connectionStatus" class="hidden">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center">
+                  <div class="bluetooth-animation connected mr-2"></div>
+                  <span id="connectedDeviceName" class="text-sm">已连接: 点阵屏-客厅</span>
+                </div>
+                <span class="text-xs px-2 py-1 rounded-full bg-green-900 text-green-400">已连接</span>
+              </div>
+              
+              <div class="mb-4">
+                <div class="flex justify-between text-xs text-gray-500 mb-1">
+                  <span>0%</span>
+                  <span id="transferPercent">0%</span>
+                  <span>100%</span>
+                </div>
+                <div class="progress-bar">
+                  <div id="transferBarFill" class="progress-bar-fill" style="width: 0%"></div>
+                </div>
+              </div>
+              
+              <p id="transferStatus" class="text-sm text-gray-400 text-center">准备传输...</p>
+            </div>
+          </div>
+          
+          <div class="flex justify-between">
+            <button id="backToPreviewBtn" class="px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 transition-all-300">
+              <i class="fa fa-arrow-left mr-2"></i>返回预览
+            </button>
+            <button id="startTransferBtn" class="px-4 py-2 rounded-lg bg-gradient-primary hover:bg-primary-dark transition-all-300 btn-animated" disabled="">
+              开始传输 <i class="fa fa-bluetooth ml-2"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 步骤 5: 播放完成 -->
+      <div id="step5" class="step-content hidden">
+        <div class="mb-6 text-center">
+          <div class="w-20 h-20 rounded-full bg-green-900 flex items-center justify-center mx-auto mb-6">
+            <i class="fa fa-check text-3xl text-green-400"></i>
+          </div>
+          
+          <h2 class="text-2xl font-bold mb-4 text-white">图像已成功发送</h2>
+          <p class="text-gray-400 mb-6">图像已成功传输到点阵屏设备并开始播放</p>
+          
+          <div class="preview-container mb-6 mx-auto max-w-md aspect-video flex items-center justify-center">
+            <img id="finalImage" src="" alt="最终显示的图像" class="max-w-full max-h-full object-contain matrix-display">
+          </div>
+          
+          <div class="bg-gray-800 rounded-lg p-6 mb-6 text-left">
+            <h3 class="text-lg font-medium text-white mb-3">设备信息</h3>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <p class="text-xs text-gray-500">设备名称</p>
+                <p id="finalDeviceName" class="text-sm font-medium">点阵屏-客厅</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500">连接状态</p>
+                <p class="text-sm font-medium text-green-400">已连接</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500">图像尺寸</p>
+                <p id="imageDimensions" class="text-sm font-medium">128x64 像素</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500">传输时间</p>
+                <p id="transferTime" class="text-sm font-medium">2.4 秒</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="flex justify-center space-x-4">
+            <button id="createNewBtn" class="px-6 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 transition-all-300">
+              创建新图像
+            </button>
+            <button id="viewHistoryBtn" class="px-6 py-2 rounded-lg bg-gradient-primary hover:bg-primary-dark transition-all-300 btn-animated">
+              查看历史记录
+            </button>
+          </div>
+        </div>
+      </div>
+    
+  </main>
+
+  <!-- 底部操作栏 -->
+  <footer class="fixed bottom-0 left-0 right-0 bg-dark bg-opacity-80 backdrop-blur-md border-t border-gray-800 py-3 px-4">
+    <div class="container mx-auto max-w-3xl">
+      <div id="step1Actions" class="flex justify-between">
+        <div class="w-1/4"></div>
+        <button id="generateBtn" class="w-2/4 py-2 rounded-lg bg-gradient-primary hover:bg-primary-dark transition-all-300 btn-animated">
+          生成图像 <i class="fa fa-magic ml-2"></i>
+        </button>
+        <div class="w-1/4 flex justify-end">
+          <button id="examplesBtn" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 transition-all-300 text-sm">
+            示例
+          </button>
+        </div>
+      </div>
+      
+      <div id="step2Actions" class="hidden">
+        <!-- 步骤 2 的操作按钮在步骤内容中 -->
+      </div>
+      
+      <div id="step3Actions" class="hidden">
+        <!-- 步骤 3 的操作按钮在步骤内容中 -->
+      </div>
+      
+      <div id="step4Actions" class="hidden">
+        <!-- 步骤 4 的操作按钮在步骤内容中 -->
+      </div>
+      
+      <div id="step5Actions" class="hidden">
+        <!-- 步骤 5 的操作按钮在步骤内容中 -->
+      </div>
+    </div>
+  </footer>
+
+  <!-- 历史记录弹窗 -->
+  <div id="historyModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+    <div class="bg-gray-900 rounded-xl p-6 max-w-lg w-full max-h-[80vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-bold text-white">历史记录</h2>
+        <button id="closeHistoryBtn" class="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition-all-300">
+          <i class="fa fa-times text-gray-300"></i>
+        </button>
+      </div>
+      
+      <div class="space-y-4">
+        <!-- 历史记录卡片将通过JS动态添加 -->
+        <div class="history-card bg-gray-800 rounded-lg overflow-hidden">
+          <div class="aspect-video relative">
+            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/4b6000dabd0344d59f5a25740991de53~tplv-a9rns2rl98-image.image?rcl=20251017173604EEFB93F609CD2359E29B&amp;rk3s=8e244e95&amp;rrcfp=f06b921b&amp;x-expires=1763285814&amp;x-signature=bR2G1K%2FXuTIVBp8bLcFZ80BxGIM%3D" alt="历史记录图像" class="w-full h-full object-cover">
+            <div class="absolute top-2 right-2 px-2 py-1 rounded-full bg-gray-900 bg-opacity-70 text-xs">
+              2023-07-21
+            </div>
+          </div>
+          <div class="p-3">
+            <p class="text-sm font-medium mb-1">山水风景</p>
+            <p class="text-xs text-gray-400 line-clamp-2">一幅美丽的山水风景，蓝色的湖泊和绿色的山脉，适合LED点阵屏显示</p>
+            <div class="flex justify-between items-center mt-2">
+              <span class="text-xs text-gray-500">发送到: 点阵屏-客厅</span>
+              <button class="text-xs text-primary hover:text-primary-dark transition-all-300">
+                <i class="fa fa-refresh mr-1"></i>重新发送
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="history-card bg-gray-800 rounded-lg overflow-hidden">
+          <div class="aspect-video relative">
+            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/8d91243455e34e0a8498cd0220eed768~tplv-a9rns2rl98-image.image?rcl=20251017173604EEFB93F609CD2359E29B&amp;rk3s=8e244e95&amp;rrcfp=f06b921b&amp;x-expires=1763285814&amp;x-signature=Ewx1pNYLMGN%2BA0aoOHX8X0OSIPM%3D" alt="历史记录图像" class="w-full h-full object-cover">
+            <div class="absolute top-2 right-2 px-2 py-1 rounded-full bg-gray-900 bg-opacity-70 text-xs">
+              2023-07-20
+            </div>
+          </div>
+          <div class="p-3">
+            <p class="text-sm font-medium mb-1">像素猫咪</p>
+            <p class="text-xs text-gray-400 line-clamp-2">一只可爱的像素风格猫咪，大眼睛，蓝色背景，适合LED点阵屏显示</p>
+            <div class="flex justify-between items-center mt-2">
+              <span class="text-xs text-gray-500">发送到: 点阵屏-卧室</span>
+              <button class="text-xs text-primary hover:text-primary-dark transition-all-300">
+                <i class="fa fa-refresh mr-1"></i>重新发送
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 示例选择弹窗 -->
+  <div id="examplesModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+    <div class="bg-gray-900 rounded-xl p-6 max-w-lg w-full max-h-[80vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-bold text-white">示例图像</h2>
+        <button id="closeExamplesBtn" class="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition-all-300">
+          <i class="fa fa-times text-gray-300"></i>
+        </button>
+      </div>
+      
+      <div class="grid grid-cols-2 gap-4">
+        <!-- 示例图像将通过JS动态添加 -->
+        <div class="example-card bg-gray-800 rounded-lg overflow-hidden cursor-pointer">
+          <div class="aspect-video">
+            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/4b6000dabd0344d59f5a25740991de53~tplv-a9rns2rl98-image.image?rcl=20251017173604EEFB93F609CD2359E29B&amp;rk3s=8e244e95&amp;rrcfp=f06b921b&amp;x-expires=1763285814&amp;x-signature=bR2G1K%2FXuTIVBp8bLcFZ80BxGIM%3D" alt="山水风景示例" class="w-full h-full object-cover">
+          </div>
+          <div class="p-3">
+            <p class="text-sm font-medium">山水风景</p>
+            <p class="text-xs text-gray-400">适合大屏显示</p>
+          </div>
+        </div>
+        
+        <div class="example-card bg-gray-800 rounded-lg overflow-hidden cursor-pointer">
+          <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/8d91243455e34e0a8498cd0220eed768~tplv-a9rns2rl98-image.image?rcl=20251017173604EEFB93F609CD2359E29B&amp;rk3s=8e244e95&amp;rrcfp=f06b921b&amp;x-expires=1763285814&amp;x-signature=Ewx1pNYLMGN%2BA0aoOHX8X0OSIPM%3D" alt="像素猫咪示例" class="w-full h-full object-cover">
+          <div class="p-3">
+            <p class="text-sm font-medium">像素猫咪</p>
+            <p class="text-xs text-gray-400">可爱风格</p>
+          </div>
+        </div>
+        
+        <div class="example-card bg-gray-800 rounded-lg overflow-hidden cursor-pointer">
+          <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/f12aa9108c774483a07284d58c1c73ee~tplv-a9rns2rl98-image.image?rcl=20251017173604EEFB93F609CD2359E29B&amp;rk3s=8e244e95&amp;rrcfp=f06b921b&amp;x-expires=1763285814&amp;x-signature=UB0oG9SyW1gcGk%2FVNCKyKpDnQEU%3D" alt="抽象图案示例" class="w-full h-full object-cover">
+          <div class="p-3">
+            <p class="text-sm font-medium">抽象图案</p>
+            <p class="text-xs text-gray-400">几何风格</p>
+          </div>
+        </div>
+        
+        <div class="example-card bg-gray-800 rounded-lg overflow-hidden cursor-pointer">
+          <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/e5ccf02f2b2741f8b77efa70357742f8~tplv-a9rns2rl98-image.image?rcl=20251017173604EEFB93F609CD2359E29B&amp;rk3s=8e244e95&amp;rrcfp=f06b921b&amp;x-expires=1763285815&amp;x-signature=iFOe0ErxDRt3B8XyeyE8ZiZJBPQ%3D" alt="未来城市示例" class="w-full h-full object-cover">
+          <div class="p-3">
+            <p class="text-sm font-medium">未来城市</p>
+            <p class="text-xs text-gray-400">夜景风格</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置弹窗 -->
+  <div id="settingsModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+    <div class="bg-gray-900 rounded-xl p-6 max-w-md w-full">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-bold text-white">设置</h2>
+        <button id="closeSettingsBtn" class="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition-all-300">
+          <i class="fa fa-times text-gray-300"></i>
+        </button>
+      </div>
+      
+      <div class="space-y-4">
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="text-sm font-medium text-white mb-3">蓝牙设置</h3>
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-gray-400">自动连接上次设备</span>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" class="sr-only peer" checked="">
+              <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+            </label>
+          </div>
+        </div>
+        
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="text-sm font-medium text-white mb-3">图像设置</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="text-sm text-gray-400 block mb-1">默认图像风格</label>
+              <select class="w-full px-3 py-2 rounded-lg bg-gray-700 border border-gray-600 focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none text-white">
+                <option>像素艺术</option>
+                <option>抽象艺术</option>
+                <option>自然风景</option>
+                <option>游戏风格</option>
+              </select>
+            </div>
+            
+            <div>
+              <label class="text-sm text-gray-400 block mb-1">默认点阵密度</label>
+              <select class="w-full px-3 py-2 rounded-lg bg-gray-700 border border-gray-600 focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none text-white">
+                <option>低</option>
+                <option selected="">中</option>
+                <option>高</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="text-sm font-medium text-white mb-3">存储设置</h3>
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-gray-400">保存生成的图像</span>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" class="sr-only peer" checked="">
+              <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+            </label>
+          </div>
+          <div class="mt-2">
+            <span class="text-xs text-gray-500">已使用: 2.4 MB / 10 MB</span>
+            <div class="progress-bar mt-1">
+              <div class="progress-bar-fill" style="width: 24%; background-color: #10B981;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="mt-6 flex justify-end">
+        <button id="saveSettingsBtn" class="px-4 py-2 rounded-lg bg-gradient-primary hover:bg-primary-dark transition-all-300 btn-animated">
+          保存设置
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 蓝牙连接状态提示 -->
+  <div id="bluetoothToast" class="fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-4 py-2 rounded-lg shadow-lg hidden z-50 flex items-center">
+    <div id="toastBluetoothIcon" class="bluetooth-animation mr-2"></div>
+    <span id="toastMessage">蓝牙已连接</span>
+  </div>
+
+  <script>
+    // 全局变量
+    let currentStep = 1;
+    let generatedImageUrl = '';
+    let matrixPreviewUrl = '';
+    let selectedDevice = null;
+    let isBluetoothConnected = false;
+    
+    // 示例图像数据
+    const exampleImages = [
+      {
+        url: 'https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/4b6000dabd0344d59f5a25740991de53~tplv-a9rns2rl98-image.image?rcl=20251017173604EEFB93F609CD2359E29B&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1763285814&x-signature=bR2G1K%2FXuTIVBp8bLcFZ80BxGIM%3D',
+        title: '山水风景',
+        description: '一幅美丽的山水风景，蓝色的湖泊和绿色的山脉，适合LED点阵屏显示'
+      },
+      {
+        url: 'https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/8d91243455e34e0a8498cd0220eed768~tplv-a9rns2rl98-image.image?rcl=20251017173604EEFB93F609CD2359E29B&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1763285814&x-signature=Ewx1pNYLMGN%2BA0aoOHX8X0OSIPM%3D',
+        title: '像素猫咪',
+        description: '一只可爱的像素风格猫咪，大眼睛，蓝色背景，适合LED点阵屏显示'
+      },
+      {
+        url: 'https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/f12aa9108c774483a07284d58c1c73ee~tplv-a9rns2rl98-image.image?rcl=20251017173604EEFB93F609CD2359E29B&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1763285814&x-signature=UB0oG9SyW1gcGk%2FVNCKyKpDnQEU%3D',
+        title: '抽象图案',
+        description: '彩色几何形状的抽象图案，霓虹色彩，适合LED点阵屏显示'
+      },
+      {
+        url: 'https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/e5ccf02f2b2741f8b77efa70357742f8~tplv-a9rns2rl98-image.image?rcl=20251017173604EEFB93F609CD2359E29B&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1763285815&x-signature=iFOe0ErxDRt3B8XyeyE8ZiZJBPQ%3D',
+        title: '未来城市',
+        description: '未来主义城市天际线夜景，霓虹灯效果，适合LED点阵屏显示'
+      }
+    ];
+    
+    // 蓝牙设备数据
+    const bluetoothDevices = [
+      { id: 'device1', name: '点阵屏-客厅', connected: false, signal: -58 },
+      { id: 'device2', name: '点阵屏-卧室', connected: false, signal: -72 },
+      { id: 'device3', name: '点阵屏-办公室', connected: false, signal: -85 }
+    ];
+    
+    // DOM 元素加载完成后执行
+    document.addEventListener('DOMContentLoaded', function() {
+      // 初始化事件监听
+      initEventListeners();
+      
+      // 初始化UI
+      updateStepUI(1);
+      updateCharCount();
+      updateDensityValue();
+      updatePreviewDensityValue();
+    });
+    
+    // 初始化事件监听
+    function initEventListeners() {
+      // 步骤 1: 输入描述
+      document.getElementById('descriptionInput').addEventListener('input', function() {
+        updateCharCount();
+        extractKeywords(this.value);
+      });
+      
+      document.getElementById('brightnessSlider').addEventListener('input', function() {
+        document.getElementById('brightnessValue').textContent = this.value + '%';
+      });
+      
+      document.getElementById('contrastSlider').addEventListener('input', function() {
+        document.getElementById('contrastValue').textContent = this.value + '%';
+      });
+      
+      document.getElementById('densitySlider').addEventListener('input', updateDensityValue);
+      
+      // 风格选择卡片
+      const styleCards = document.querySelectorAll('.style-card');
+      styleCards.forEach(card => {
+        card.addEventListener('click', function() {
+          styleCards.forEach(c => c.classList.remove('selected'));
+          this.classList.add('selected');
+        });
+      });
+      
+      // 生成按钮
+      document.getElementById('generateBtn').addEventListener('click', function() {
+        const description = document.getElementById('descriptionInput').value.trim();
+        if (description === '') {
+          alert('请输入图像描述');
+          return;
+        }
+        
+        goToStep(2);
+        simulateImageGeneration();
+      });
+      
+      // 示例按钮
+      document.getElementById('examplesBtn').addEventListener('click', function() {
+        document.getElementById('examplesModal').classList.remove('hidden');
+      });
+      
+      // 步骤 2: 生成图像
+      document.getElementById('cancelGenerationBtn').addEventListener('click', function() {
+        goToStep(1);
+      });
+      
+      // 步骤 3: 预览确认
+      document.getElementById('previewBrightnessSlider').addEventListener('input', function() {
+        document.getElementById('previewBrightnessValue').textContent = this.value + '%';
+        updateMatrixPreview();
+      });
+      
+      document.getElementById('previewContrastSlider').addEventListener('input', function() {
+        document.getElementById('previewContrastValue').textContent = this.value + '%';
+        updateMatrixPreview();
+      });
+      
+      document.getElementById('previewDensitySlider').addEventListener('input', function() {
+        updatePreviewDensityValue();
+        updateMatrixPreview();
+      });
+      
+      document.getElementById('regenerateBtn').addEventListener('click', function() {
+        goToStep(2);
+        simulateImageGeneration();
+      });
+      
+      document.getElementById('sendToDeviceBtn').addEventListener('click', function() {
+        goToStep(4);
+      });
+      
+      // 步骤 4: 发送设备
+      document.getElementById('scanDevicesBtn').addEventListener('click', function() {
+        simulateDeviceScan();
+      });
+      
+      document.getElementById('backToPreviewBtn').addEventListener('click', function() {
+        goToStep(3);
+      });
+      
+      document.getElementById('startTransferBtn').addEventListener('click', function() {
+        if (!selectedDevice) {
+          alert('请选择一个设备');
+          return;
+        }
+        
+        simulateDataTransfer();
+      });
+      
+      // 步骤 5: 播放完成
+      document.getElementById('createNewBtn').addEventListener('click', function() {
+        resetApp();
+      });
+      
+      document.getElementById('viewHistoryBtn').addEventListener('click', function() {
+        document.getElementById('historyModal').classList.remove('hidden');
+      });
+      
+      // 历史记录按钮
+      document.getElementById('historyBtn').addEventListener('click', function() {
+        document.getElementById('historyModal').classList.remove('hidden');
+      });
+      
+      document.getElementById('closeHistoryBtn').addEventListener('click', function() {
+        document.getElementById('historyModal').classList.add('hidden');
+      });
+      
+      // 设置按钮
+      document.getElementById('settingsBtn').addEventListener('click', function() {
+        document.getElementById('settingsModal').classList.remove('hidden');
+      });
+      
+      document.getElementById('closeSettingsBtn').addEventListener('click', function() {
+        document.getElementById('settingsModal').classList.add('hidden');
+      });
+      
+      document.getElementById('saveSettingsBtn').addEventListener('click', function() {
+        document.getElementById('settingsModal').classList.add('hidden');
+        showToast('设置已保存');
+      });
+      
+      // 蓝牙按钮
+      document.getElementById('bluetoothBtn').addEventListener('click', function() {
+        if (isBluetoothConnected) {
+          disconnectBluetooth();
+        } else {
+          connectBluetooth();
+        }
+      });
+      
+      // 示例模态框
+      document.getElementById('closeExamplesBtn').addEventListener('click', function() {
+        document.getElementById('examplesModal').classList.add('hidden');
+      });
+      
+      // 示例卡片点击
+      const exampleCards = document.querySelectorAll('.example-card');
+      exampleCards.forEach((card, index) => {
+        card.addEventListener('click', function() {
+          const example = exampleImages[index];
+          document.getElementById('descriptionInput').value = example.description;
+          document.getElementById('examplesModal').classList.add('hidden');
+          updateCharCount();
+          extractKeywords(example.description);
+        });
+      });
+      
+      // 设备列表点击
+      const deviceItems = document.querySelectorAll('.device-item');
+      deviceItems.forEach((item, index) => {
+        item.addEventListener('click', function() {
+          const device = bluetoothDevices[index];
+          selectDevice(device);
+        });
+      });
+    }
+    
+    // 更新字符计数
+    function updateCharCount() {
+      const input = document.getElementById('descriptionInput');
+      const count = input.value.length;
+      document.getElementById('charCount').textContent = count + '/200';
+      
+      if (count > 200) {
+        document.getElementById('charCount').classList.add('text-red-500');
+        input.value = input.value.substring(0, 200);
+        updateCharCount();
+      } else {
+        document.getElementById('charCount').classList.remove('text-red-500');
+      }
+    }
+    
+    // 提取关键词
+    function extractKeywords(text) {
+      if (text.length < 5) {
+        document.getElementById('keywordsList').innerHTML = '';
+        return;
+      }
+      
+      // 简单的关键词提取逻辑，实际应用中可以使用更复杂的NLP算法
+      const stopWords = ['的', '了', '和', '是', '就', '都', '而', '及', '与', '着', '或', '一个', '没有', '我们', '你们', '他们', '她们', '它们', '这个', '那个', '这些', '那些', '这样', '那样', '这么', '那么', '这', '那', '自己', '之', '得', '地', '在', '上', '下', '前', '后', '里', '外', '来', '去', '如', '到', '等', '会', '又', '也', '但', '但是', '而且', '然后', '因为', '所以', '如果', '虽然', '于是', '只是', '只有', '还是', '还有', '只要', '不过', '不', '没', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '几', '多', '少', '很', '太', '非常', '更', '最', '真', '实在', '可以', '不可以', '能', '不能', '要', '不要', '应该', '不应该', '从', '向', '把', '被', '让', '给', '对', '为', '替', '由', '将', '已', '已经', '曾经', '一直', '一定', '必须', '可能', '也许', '大概', '或许', '似乎', '好像', '仿佛', '只', '才', '就', '仅仅', '完全', '全部', '一切', '每', '各', '某', '该', '这种', '那种', '有的', '有些', '所有', '任何', '无论', '不管', '除了', '只有'];
+      
+      // 简单分词
+      let words = text.toLowerCase()
+        .replace(/[^\u4e00-\u9fa5a-zA-Z0-9\s]/g, '')
+        .split(/\s+/)
+        .filter(word => word.length > 1 && !stopWords.includes(word));
+      
+      // 提取可能的关键词
+      const keywords = [];
+      const added = new Set();
+      
+      // 添加明显的名词和描述词
+      const nounPatterns = [/风景/, /图案/, /猫咪/, /城市/, /山水/, /像素/, /抽象/, /自然/, /游戏/, /风格/];
+      const adjPatterns = [/美丽/, /可爱/, /蓝色/, /绿色/, /彩色/, /霓虹/, /未来/, /适合/];
+      
+      words.forEach(word => {
+        if (added.has(word)) return;
+        
+        // 检查是否匹配常见名词或形容词模式
+        const isNoun = nounPatterns.some(pattern => pattern.test(word));
+        const isAdj = adjPatterns.some(pattern => pattern.test(word));
+        
+        if (isNoun || isAdj || word.length > 2) {
+          keywords.push(word);
+          added.add(word);
+          
+          // 如果关键词太少，放宽条件
+          if (keywords.length < 3 && word.length > 1) {
+            keywords.push(word);
+            added.add(word);
+          }
+        }
+      });
+      
+      // 如果还是没有足够的关键词，从原始文本中提取
+      if (keywords.length < 2) {
+        words.slice(0, 3).forEach(word => {
+          if (!added.has(word) && word.length > 1) {
+            keywords.push(word);
+            added.add(word);
+          }
+        });
+      }
+      
+      // 显示关键词
+      const keywordsList = document.getElementById('keywordsList');
+      keywordsList.innerHTML = '';
+      
+      // 最多显示5个关键词
+      const uniqueKeywords = [...new Set(keywords)].slice(0, 5);
+      
+      if (uniqueKeywords.length === 0) {
+        keywordsList.innerHTML = '<span class="text-xs text-gray-500">请输入更多描述内容</span>';
+        return;
+      }
+      
+      uniqueKeywords.forEach(keyword => {
+        const tag = document.createElement('span');
+        tag.className = 'keyword-tag px-2 py-1 rounded-full bg-blue-900 bg-opacity-50 text-blue-300 text-xs';
+        tag.textContent = keyword;
+        keywordsList.appendChild(tag);
+      });
+    }
+    
+    // 更新点阵密度值显示
+    function updateDensityValue() {
+      const slider = document.getElementById('densitySlider');
+      const value = document.getElementById('densityValue');
+      
+      switch(slider.value) {
+        case '1':
+          value.textContent = '低';
+          break;
+        case '2':
+          value.textContent = '中';
+          break;
+        case '3':
+          value.textContent = '高';
+          break;
+      }
+    }
+    
+    // 更新预览点阵密度值显示
+    function updatePreviewDensityValue() {
+      const slider = document.getElementById('previewDensitySlider');
+      const value = document.getElementById('previewDensityValue');
+      
+      switch(slider.value) {
+        case '1':
+          value.textContent = '低';
+          break;
+        case '2':
+          value.textContent = '中';
+          break;
+        case '3':
+          value.textContent = '高';
+          break;
+      }
+    }
+    
+    // 更新点阵预览
+    function updateMatrixPreview() {
+      if (!generatedImageUrl) return;
+      
+      // 在实际应用中，这里会根据亮度、对比度和点阵密度参数
+      // 对原始图像进行处理，生成点阵屏预览效果
+      
+      // 这里简单模拟更新效果
+      const brightness = document.getElementById('previewBrightnessSlider').value;
+      const contrast = document.getElementById('previewContrastSlider').value;
+      const density = document.getElementById('previewDensitySlider').value;
+      
+      // 模拟处理后的图像URL
+      matrixPreviewUrl = generatedImageUrl + '?brightness=' + brightness + '&contrast=' + contrast + '&density=' + density;
+      
+      // 更新预览图像
+      document.getElementById('matrixPreviewImage').src = matrixPreviewUrl;
+    }
+    
+    // 模拟图像生成过程
+    function simulateImageGeneration() {
+      const progressBar = document.getElementById('progressBarFill');
+      const progressPercent = document.getElementById('progressPercent');
+      const generationStatus = document.getElementById('generationStatus');
+      const estimatedTime = document.getElementById('estimatedTime');
+      
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += Math.random() * 5;
+        if (progress > 100) progress = 100;
+        
+        progressBar.style.width = progress + '%';
+        progressPercent.textContent = Math.round(progress) + '%';
+        
+        // 更新状态文本
+        if (progress < 30) {
+          generationStatus.textContent = '正在调用 AI 生成图像...';
+          estimatedTime.textContent = '预计剩余时间: 15 秒';
+        } else if (progress < 60) {
+          generationStatus.textContent = '正在优化图像质量...';
+          estimatedTime.textContent = '预计剩余时间: 8 秒';
+        } else if (progress < 90) {
+          generationStatus.textContent = '正在适配点阵屏显示...';
+          estimatedTime.textContent = '预计剩余时间: 3 秒';
+        } else {
+          generationStatus.textContent = '生成完成，准备预览...';
+          estimatedTime.textContent = '预计剩余时间: 1 秒';
+        }
+        
+        if (progress === 100) {
+          clearInterval(interval);
+          
+          // 随机选择一个示例图像作为生成结果
+          const randomIndex = Math.floor(Math.random() * exampleImages.length);
+          generatedImageUrl = exampleImages[randomIndex].url;
+          
+          // 更新预览图像
+          document.getElementById('generatedImage').src = generatedImageUrl;
+          document.getElementById('matrixPreviewImage').src = generatedImageUrl;
+          
+          // 进入下一步
+          setTimeout(() => {
+            goToStep(3);
+          }, 500);
+        }
+      }, 300);
+    }
+    
+    // 模拟设备扫描
+    function simulateDeviceScan() {
+      const scanBtn = document.getElementById('scanDevicesBtn');
+      const devicesList = document.getElementById('devicesList');
+      
+      // 禁用扫描按钮
+      scanBtn.disabled = true;
+      scanBtn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i>扫描中...';
+      
+      // 清空设备列表
+      devicesList.innerHTML = '';
+      
+      // 模拟扫描过程
+      setTimeout(() => {
+        // 更新设备状态
+        bluetoothDevices.forEach(device => {
+          // 随机模拟连接状态
+          device.connected = Math.random() > 0.7;
+          
+          // 创建设备项
+          const deviceItem = document.createElement('div');
+          deviceItem.className = `device-item p-3 rounded-lg border border-gray-700 flex justify-between items-center ${device.connected ? 'connected' : ''}`;
+          
+          // 信号强度显示
+          let signalIcon = 'fa-signal';
+          let signalClass = 'text-gray-500';
+          
+          if (device.signal > -60) {
+            signalIcon = 'fa-signal';
+            signalClass = 'text-green-500';
+          } else if (device.signal > -75) {
+            signalIcon = 'fa-signal';
+            signalClass = 'text-yellow-500';
+          } else {
+            signalIcon = 'fa-wifi';
+            signalClass = 'text-red-500';
+          }
+          
+          deviceItem.innerHTML = `
+            <div class="flex items-center">
+              <div class="w-2 h-2 rounded-full ${device.connected ? 'bg-green-500' : 'bg-gray-500'} mr-2"></div>
+              <div>
+                <div class="font-medium">${device.name}</div>
+                <div class="text-xs text-gray-500">${device.connected ? '已连接' : '未连接'}</div>
+              </div>
+            </div>
+            <div class="flex items-center">
+              <i class="fa ${signalIcon} ${signalClass} mr-1"></i>
+              <span class="text-xs text-gray-500">${device.signal} dBm</span>
+            </div>
+          `;
+          
+          // 添加点击事件
+          deviceItem.addEventListener('click', () => {
+            selectDevice(device);
+          });
+          
+          devicesList.appendChild(deviceItem);
+        });
+        
+        // 恢复扫描按钮
+        scanBtn.disabled = false;
+        scanBtn.innerHTML = '<i class="fa fa-search mr-2"></i>扫描设备';
+        
+        // 如果有已连接的设备，自动选择第一个
+        const connectedDevice = bluetoothDevices.find(device => device.connected);
+        if (connectedDevice) {
+          selectDevice(connectedDevice);
+        }
+      }, 1500);
+    }
+    
+    // 选择设备
+    function selectDevice(device) {
+      // 更新设备选中状态
+      const deviceItems = document.querySelectorAll('.device-item');
+      deviceItems.forEach(item => {
+        item.classList.remove('border-primary');
+        item.classList.add('border-gray-700');
+      });
+      
+      // 找到对应的设备项并高亮显示
+      for (let i = 0; i < deviceItems.length; i++) {
+        if (bluetoothDevices[i].id === device.id) {
+          deviceItems[i].classList.remove('border-gray-700');
+          deviceItems[i].classList.add('border-primary');
+          break;
+        }
+      }
+      
+      // 更新选中的设备
+      selectedDevice = device;
+      
+      // 更新连接状态UI
+      const connectionStatus = document.getElementById('connectionStatus');
+      const connectedDeviceName = document.getElementById('connectedDeviceName');
+      const startTransferBtn = document.getElementById('startTransferBtn');
+      
+      if (device.connected) {
+        connectionStatus.classList.remove('hidden');
+        connectedDeviceName.textContent = '已连接: ' + device.name;
+        startTransferBtn.disabled = false;
+      } else {
+        connectionStatus.classList.add('hidden');
+        startTransferBtn.disabled = true;
+        
+        // 询问用户是否连接设备
+        if (confirm('是否连接设备 ' + device.name + '?')) {
+          connectToDevice(device);
+        }
+      }
+    }
+    
+    // 连接到设备
+    function connectToDevice(device) {
+      // 模拟连接过程
+      const connectionStatus = document.getElementById('connectionStatus');
+      const connectedDeviceName = document.getElementById('connectedDeviceName');
+      const startTransferBtn = document.getElementById('startTransferBtn');
+      
+      connectionStatus.classList.remove('hidden');
+      connectedDeviceName.textContent = '正在连接: ' + device.name;
+      
+      // 模拟连接延迟
+      setTimeout(() => {
+        // 更新设备状态
+        device.connected = true;
+        isBluetoothConnected = true;
+        
+        // 更新UI
+        connectedDeviceName.textContent = '已连接: ' + device.name;
+        startTransferBtn.disabled = false;
+        
+        // 更新蓝牙状态
+        updateBluetoothStatus(true);
+        
+        // 显示连接成功提示
+        showToast('已连接到 ' + device.name);
+        
+        // 更新设备列表中的连接状态
+        simulateDeviceScan();
+      }, 1500);
+    }
+    
+    // 模拟数据传输
+    function simulateDataTransfer() {
+      const transferBarFill = document.getElementById('transferBarFill');
+      const transferPercent = document.getElementById('transferPercent');
+      const transferStatus = document.getElementById('transferStatus');
+      const startTransferBtn = document.getElementById('startTransferBtn');
+      
+      // 禁用传输按钮
+      startTransferBtn.disabled = true;
+      startTransferBtn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i>传输中...';
+      
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += Math.random() * 8;
+        if (progress > 100) progress = 100;
+        
+        transferBarFill.style.width = progress + '%';
+        transferPercent.textContent = Math.round(progress) + '%';
+        
+        // 更新状态文本
+        if (progress < 30) {
+          transferStatus.textContent = '正在准备数据...';
+        } else if (progress < 70) {
+          transferStatus.textContent = '正在传输图像数据...';
+        } else if (progress < 90) {
+          transferStatus.textContent = '正在校验数据...';
+        } else {
+          transferStatus.textContent = '传输完成，准备显示...';
+        }
+        
+        if (progress === 100) {
+          clearInterval(interval);
+          
+          // 更新最终显示的图像
+          document.getElementById('finalImage').src = generatedImageUrl;
+          document.getElementById('finalDeviceName').textContent = selectedDevice.name;
+          document.getElementById('imageDimensions').textContent = '128x64 像素';
+          document.getElementById('transferTime').textContent = (Math.random() * 3 + 1).toFixed(1) + ' 秒';
+          
+          // 进入下一步
+          setTimeout(() => {
+            goToStep(5);
+          }, 500);
+        }
+      }, 200);
+    }
+    
+    // 连接蓝牙
+    function connectBluetooth() {
+      const bluetoothIcon = document.getElementById('bluetoothIcon');
+      const bluetoothStatus = document.getElementById('bluetoothStatus');
+      
+      // 更新UI
+      bluetoothIcon.classList.add('connecting');
+      bluetoothStatus.textContent = '正在连接...';
+      
+      // 模拟连接过程
+      setTimeout(() => {
+        isBluetoothConnected = true;
+        updateBluetoothStatus(true);
+        showToast('蓝牙已开启');
+      }, 1000);
+    }
+    
+    // 断开蓝牙
+    function disconnectBluetooth() {
+      const bluetoothIcon = document.getElementById('bluetoothIcon');
+      const bluetoothStatus = document.getElementById('bluetoothStatus');
+      
+      // 更新UI
+      bluetoothIcon.classList.add('disconnecting');
+      bluetoothStatus.textContent = '正在断开...';
+      
+      // 模拟断开过程
+      setTimeout(() => {
+        isBluetoothConnected = false;
+        updateBluetoothStatus(false);
+        showToast('蓝牙已关闭');
+        
+        // 更新设备连接状态
+        bluetoothDevices.forEach(device => {
+          device.connected = false;
+        });
+        
+        // 重置选中的设备
+        selectedDevice = null;
+        
+        // 更新设备列表
+        if (currentStep === 4) {
+          simulateDeviceScan();
+        }
+      }, 1000);
+    }
+    
+    // 更新蓝牙状态UI
+    function updateBluetoothStatus(connected) {
+      const bluetoothIcon = document.getElementById('bluetoothIcon');
+      const bluetoothStatus = document.getElementById('bluetoothStatus');
+      
+      bluetoothIcon.classList.remove('connecting', 'disconnecting');
+      
+      if (connected) {
+        bluetoothIcon.classList.add('connected');
+        bluetoothStatus.textContent = '已连接';
+        bluetoothStatus.classList.add('text-green-400');
+        bluetoothStatus.classList.remove('text-gray-400');
+      } else {
+        bluetoothIcon.classList.remove('connected');
+        bluetoothStatus.textContent = '未连接';
+        bluetoothStatus.classList.remove('text-green-400');
+        bluetoothStatus.classList.add('text-gray-400');
+      }
+    }
+    
+    // 显示提示消息
+    function showToast(message) {
+      const toast = document.getElementById('bluetoothToast');
+      const toastMessage = document.getElementById('toastMessage');
+      
+      toastMessage.textContent = message;
+      toast.classList.remove('hidden');
+      
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+    
+    // 前进到指定步骤
+    function goToStep(step) {
+      currentStep = step;
+      updateStepUI(step);
+    }
+    
+    // 更新步骤UI
+    function updateStepUI(step) {
+      // 更新步骤指示器
+      const stepIndicators = document.querySelectorAll('.step-indicator');
+      stepIndicators.forEach((indicator, index) => {
+        const stepNum = index + 1;
+        
+        if (stepNum < step) {
+          indicator.classList.add('completed');
+          indicator.classList.remove('active');
+        } else if (stepNum === step) {
+          indicator.classList.add('active');
+          indicator.classList.remove('completed');
+        } else {
+          indicator.classList.remove('active', 'completed');
+        }
+      });
+      
+      // 显示当前步骤内容
+      const stepContents = document.querySelectorAll('.step-content');
+      stepContents.forEach((content, index) => {
+        if (index + 1 === step) {
+          content.classList.remove('hidden');
+          setTimeout(() => {
+            content.classList.add('fade-in');
+          }, 10);
+        } else {
+          content.classList.add('hidden');
+          content.classList.remove('fade-in');
+        }
+      });
+      
+      // 显示当前步骤的操作栏
+      const actionBars = ['step1Actions', 'step2Actions', 'step3Actions', 'step4Actions', 'step5Actions'];
+      actionBars.forEach((barId, index) => {
+        const bar = document.getElementById(barId);
+        if (index + 1 === step) {
+          bar.classList.remove('hidden');
+        } else {
+          bar.classList.add('hidden');
+        }
+      });
+    }
+    
+    // 重置应用
+    function resetApp() {
+      // 重置输入
+      document.getElementById('descriptionInput').value = '';
+      document.getElementById('keywordsList').innerHTML = '';
+      document.getElementById('charCount').textContent = '0/200';
+      
+      // 重置滑块
+      document.getElementById('brightnessSlider').value = 50;
+      document.getElementById('brightnessValue').textContent = '50%';
+      document.getElementById('contrastSlider').value = 50;
+      document.getElementById('contrastValue').textContent = '50%';
+      document.getElementById('densitySlider').value = 2;
+      updateDensityValue();
+      
+      // 重置风格选择
+      const styleCards = document.querySelectorAll('.style-card');
+      styleCards.forEach((card, index) => {
+        if (index === 0) {
+          card.classList.add('selected');
+        } else {
+          card.classList.remove('selected');
+        }
+      });
+      
+      // 重置预览
+      document.getElementById('generatedImage').src = '';
+      document.getElementById('matrixPreviewImage').src = '';
+      document.getElementById('finalImage').src = '';
+      
+      // 重置变量
+      generatedImageUrl = '';
+      matrixPreviewUrl = '';
+      selectedDevice = null;
+      
+      // 返回第一步
+      goToStep(1);
+    }
+  </script>
+
+
+</body>
+</html>

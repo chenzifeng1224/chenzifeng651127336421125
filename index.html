@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI产品经理助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 900px;
+            height: 85vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .settings-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .settings-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 18px;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.assistant .message-content {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .message.system .message-content {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+            max-width: 90%;
+            margin: 0 auto;
+        }
+
+        .message.error .message-content {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+            max-width: 90%;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+            max-width: 70px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .typing-indicator.active {
+            display: flex;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.7;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        .chat-input-area {
+            padding: 20px 30px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        #userInput:focus {
+            border-color: #667eea;
+        }
+
+        #sendBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #sendBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        #sendBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* 配置面板 */
+        .config-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .config-panel.active {
+            display: flex;
+        }
+
+        .config-content {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .config-content h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .config-item {
+            margin-bottom: 20px;
+        }
+
+        .config-item label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .config-item input,
+        .config-item textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .config-item textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .config-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .config-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .config-buttons button:hover {
+            transform: translateY(-2px);
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>🤖 AI产品经理助手</h1>
+            <button class="settings-btn" onclick="openConfig()">⚙️ 配置</button>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message system">
+                <div class="message-content">
+                    👋 你好！我是AI产品经理助手，可以帮你解答产品设计、需求分析、用户体验等问题。请先点击右上角配置按钮设置API信息。
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <div class="input-wrapper">
+                <input 
+                    type="text" 
+                    id="userInput" 
+                    placeholder="输入你的问题..."
+                    onkeypress="handleKeyPress(event)"
+                >
+                <button id="sendBtn" onclick="sendMessage()">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 配置面板 -->
+    <div class="config-panel" id="configPanel">
+        <div class="config-content">
+            <h2>⚙️ API 配置</h2>
+            
+            <div class="config-item">
+                <label>API地址:</label>
+                <input 
+                    type="text" 
+                    id="apiUrl" 
+                    placeholder="https://api.coze.cn/v3/chat"
+                    value="https://api.coze.cn/v3/chat"
+                >
+            </div>
+
+            <div class="config-item">
+                <label>API Token (必填):</label>
+                <input 
+                    type="password" 
+                    id="apiToken" 
+                    placeholder="pat_xxxxxx"
+                >
+            </div>
+
+            <div class="config-item">
+                <label>Bot ID (必填):</label>
+                <input 
+                    type="text" 
+                    id="botId" 
+                    placeholder="你的Bot ID"
+                >
+            </div>
+
+            <div class="config-item">
+                <label>User ID（选填，留空自动生成）:</label>
+                <input 
+                    type="text" 
+                    id="userId" 
+                    placeholder="留空自动生成，如：user_123456"
+                >
+            </div>
+
+            <div class="config-item">
+                <label>流式输出:</label>
+                <select id="streamMode" style="width: 100%; padding: 10px 15px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                    <option value="true">开启（推荐）</option>
+                    <option value="false">关闭</option>
+                </select>
+            </div>
+
+            <div class="config-item">
+                <label>调试模式:</label>
+                <select id="debugMode" style="width: 100%; padding: 10px 15px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                    <option value="false">关闭</option>
+                    <option value="true">开启（控制台查看详细日志）</option>
+                </select>
+            </div>
+
+            <div class="config-buttons">
+                <button class="save-btn" onclick="saveConfig()">保存配置</button>
+                <button class="cancel-btn" onclick="closeConfig()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 配置信息
+        let config = {
+            apiUrl: 'https://api.coze.cn/v3/chat',
+            apiToken: '',
+            botId: '',
+            userId: '',
+            stream: true,
+            debug: false
+        };
+
+        // 对话历史
+        let conversationId = '';
+        let chatId = '';
+        let chatHistory = [];
+
+        // 页面加载时从localStorage加载配置
+        window.onload = function() {
+            loadConfig();
+            // 生成随机用户ID（如果没有配置）
+            if (!config.userId) {
+                config.userId = 'user_' + Math.floor(Math.random() * 1000000);
+                console.log('生成用户ID:', config.userId);
+            }
+        };
+
+        // 加载配置
+        function loadConfig() {
+            const saved = localStorage.getItem('cozeConfig');
+            if (saved) {
+                config = JSON.parse(saved);
+                document.getElementById('apiUrl').value = config.apiUrl;
+                document.getElementById('apiToken').value = config.apiToken;
+                document.getElementById('botId').value = config.botId;
+                document.getElementById('userId').value = config.userId;
+                document.getElementById('streamMode').value = config.stream.toString();
+                document.getElementById('debugMode').value = (config.debug || false).toString();
+            }
+        }
+
+        // 打开配置面板
+        function openConfig() {
+            document.getElementById('configPanel').classList.add('active');
+        }
+
+        // 关闭配置面板
+        function closeConfig() {
+            document.getElementById('configPanel').classList.remove('active');
+        }
+
+        // 保存配置
+        function saveConfig() {
+            config.apiUrl = document.getElementById('apiUrl').value.trim();
+            config.apiToken = document.getElementById('apiToken').value.trim();
+            config.botId = document.getElementById('botId').value.trim();
+            let inputUserId = document.getElementById('userId').value.trim();
+            
+            // 如果用户没有输入User ID,自动生成
+            if (!inputUserId) {
+                config.userId = 'user_' + Math.floor(Math.random() * 1000000);
+            } else {
+                config.userId = inputUserId;
+            }
+            
+            config.stream = document.getElementById('streamMode').value === 'true';
+            config.debug = document.getElementById('debugMode').value === 'true';
+
+            if (!config.apiToken || !config.botId) {
+                alert('请填写API Token和Bot ID！\n\n获取方式：\n1. 访问 https://www.coze.cn/\n2. 创建或选择Bot\n3. 在个人中心获取Personal Access Token（pat_开头）\n4. 在Bot详情页获取Bot ID');
+                return;
+            }
+
+            // 验证Token格式
+            if (!config.apiToken.startsWith('pat_')) {
+                if (!confirm('警告：API Token通常以"pat_"开头，您的Token格式可能不正确，是否继续保存？')) {
+                    return;
+                }
+            }
+
+            localStorage.setItem('cozeConfig', JSON.stringify(config));
+            closeConfig();
+            
+            const debugInfo = config.debug ? '\n\n🔍 调试模式已开启，请按F12打开浏览器控制台查看详细日志。' : '';
+            addMessage(`✅ 配置已保存！${debugInfo}
+
+📌 配置信息：
+API地址: ${config.apiUrl}
+Bot ID: ${config.botId}
+User ID: ${config.userId}
+流式输出: ${config.stream ? '✓ 开启（推荐）' : '✗ 关闭'}`, 'system');
+        }
+
+        // 处理回车键
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // 添加消息到聊天窗口
+        function addMessage(content, type = 'user') {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = content;
+            
+            messageDiv.appendChild(contentDiv);
+            messagesDiv.appendChild(messageDiv);
+            
+            // 滚动到底部
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // 显示打字指示器
+        function showTypingIndicator() {
+            const messagesDiv = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message assistant';
+            typingDiv.id = 'typingIndicator';
+            
+            const indicator = document.createElement('div');
+            indicator.className = 'typing-indicator active';
+            indicator.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+            
+            typingDiv.appendChild(indicator);
+            messagesDiv.appendChild(typingDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // 隐藏打字指示器
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        // 发送消息
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // 检查配置
+            if (!config.apiToken || !config.botId) {
+                addMessage('请先配置API信息！点击右上角配置按钮。', 'error');
+                return;
+            }
+            
+            // 添加用户消息
+            addMessage(message, 'user');
+            input.value = '';
+            
+            // 禁用发送按钮
+            sendBtn.disabled = true;
+            
+            // 显示打字指示器
+            showTypingIndicator();
+            
+            try {
+                // 构建请求数据（完全符合扣子官方API v3规范）
+                const requestData = {
+                    bot_id: config.botId,
+                    user_id: config.userId,
+                    stream: config.stream,
+                    auto_save_history: true,
+                    additional_messages: [
+                        {
+                            role: 'user',
+                            content: message,
+                            content_type: 'text'
+                        }
+                    ]
+                };
+
+                // 如果有对话ID，添加到请求中（保持上下文连续性）
+                if (conversationId) {
+                    requestData.conversation_id = conversationId;
+                }
+
+                if (config.debug) {
+                    console.log('📤 发送请求:', JSON.stringify(requestData, null, 2));
+                    console.log('🔑 Authorization: Bearer', config.apiToken.substring(0, 10) + '...');
+                }
+
+                // 发送请求到扣子API
+                const response = await fetch(config.apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${config.apiToken}`
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                if (config.debug) {
+                    console.log('📥 响应状态:', response.status, response.statusText);
+                    console.log('📋 响应头:', Object.fromEntries(response.headers.entries()));
+                }
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('❌ API错误响应:', errorText);
+                    
+                    let errorMessage = `API请求失败 (${response.status})`;
+                    try {
+                        const errorJson = JSON.parse(errorText);
+                        if (errorJson.msg || errorJson.message) {
+                            errorMessage += `: ${errorJson.msg || errorJson.message}`;
+                        }
+                    } catch (e) {
+                        errorMessage += `: ${errorText.substring(0, 200)}`;
+                    }
+                    
+                    throw new Error(errorMessage);
+                }
+
+                // 处理流式响应
+                if (config.stream) {
+                    await handleStreamResponse(response);
+                } else {
+                    await handleNormalResponse(response);
+                }
+                
+            } catch (error) {
+                console.error('❌ 发送消息错误:', error);
+                hideTypingIndicator();
+                
+                let errorTips = '💡 排查建议：\n';
+                
+                if (error.message.includes('401')) {
+                    errorTips += '• API Token无效或已过期\n• 请检查Token是否以"pat_"开头\n• 在扣子平台重新生成Token';
+                } else if (error.message.includes('404')) {
+                    errorTips += '• Bot ID不存在或无权访问\n• 请确认Bot ID正确\n• 确保Bot已发布';
+                } else if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+                    errorTips += '• 网络连接失败\n• 检查网络连接\n• 可能存在CORS跨域限制（本地文件需要通过HTTP服务器访问）';
+                } else {
+                    errorTips += '• 查看浏览器控制台（F12）获取详细错误\n• 开启调试模式查看完整请求/响应\n• 访问 https://www.coze.cn/open/docs 查看API文档';
+                }
+                
+                addMessage(`❌ 错误: ${error.message}\n\n${errorTips}`, 'error');
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+
+        // 处理流式响应（SSE格式）
+        async function handleStreamResponse(response) {
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let assistantMessage = '';
+            let messageDiv = null;
+            let buffer = '';
+            
+            hideTypingIndicator();
+            
+            // 创建助手消息容器
+            const messagesDiv = document.getElementById('chatMessages');
+            const msgContainer = document.createElement('div');
+            msgContainer.className = 'message assistant';
+            messageDiv = document.createElement('div');
+            messageDiv.className = 'message-content';
+            msgContainer.appendChild(messageDiv);
+            messagesDiv.appendChild(msgContainer);
+            
+            try {
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split('\n');
+                    
+                    // 保留最后一个可能不完整的行
+                    buffer = lines.pop() || '';
+                    
+                    for (const line of lines) {
+                        if (!line.trim()) continue;
+                        
+                        // 处理SSE格式数据：data: {json}
+                        if (line.startsWith('data:')) {
+                            const data = line.substring(5).trim();
+                            if (data === '[DONE]') {
+                                if (config.debug) console.log('✅ 流式传输完成');
+                                continue;
+                            }
+                            
+                            try {
+                                const json = JSON.parse(data);
+                                
+                                if (config.debug) {
+                                    console.log('📦 收到数据:', json);
+                                }
+                                
+                                // 保存conversation_id和chat_id
+                                if (json.conversation_id) {
+                                    conversationId = json.conversation_id;
+                                    if (config.debug) console.log('💾 保存conversation_id:', conversationId);
+                                }
+                                if (json.id) {
+                                    chatId = json.id;
+                                    if (config.debug) console.log('💾 保存chat_id:', chatId);
+                                }
+                                
+                                // 关键修复：Coze API的type字段表示消息类型
+                                // type='answer' 表示这是AI的回复消息
+                                if (json.type === 'answer' && json.content) {
+                                    assistantMessage += json.content;
+                                    messageDiv.textContent = assistantMessage;
+                                    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                                    if (config.debug) console.log('✅ 收到回复内容:', json.content);
+                                }
+                                
+                                // 处理role='assistant'且type='answer'的完整消息
+                                if (json.role === 'assistant' && json.type === 'answer' && json.content && !assistantMessage) {
+                                    assistantMessage = json.content;
+                                    messageDiv.textContent = assistantMessage;
+                                    if (config.debug) console.log('✅ 完整消息:', json.content);
+                                }
+                                
+                            } catch (e) {
+                                console.error('❌ 解析JSON错误:', e, '\n原始数据:', data);
+                            }
+                        } else if (line.startsWith('event:')) {
+                            // 事件类型行（仅用于日志）
+                            if (config.debug) console.log('📌 事件类型:', line);
+                        }
+                    }
+                }
+                
+                if (!assistantMessage) {
+                    messageDiv.textContent = '😕 AI暂无回复，请重试或检查Bot配置';
+                    console.warn('⚠️ 未收到任何消息内容');
+                }
+                
+            } catch (error) {
+                console.error('❌ 流式响应处理错误:', error);
+                messageDiv.textContent = `错误: ${error.message}`;
+                messageDiv.parentElement.classList.remove('assistant');
+                messageDiv.parentElement.classList.add('error');
+            }
+        }
+
+        // 处理普通响应（非流式）
+        async function handleNormalResponse(response) {
+            const data = await response.json();
+            hideTypingIndicator();
+            
+            if (config.debug) {
+                console.log('📦 完整响应数据:', JSON.stringify(data, null, 2));
+            }
+            
+            // 保存conversation_id和chat_id
+            if (data.data && data.data.conversation_id) {
+                conversationId = data.data.conversation_id;
+                if (config.debug) console.log('💾 保存conversation_id:', conversationId);
+            } else if (data.conversation_id) {
+                conversationId = data.conversation_id;
+                if (config.debug) console.log('💾 保存conversation_id:', conversationId);
+            }
+            
+            if (data.data && data.data.id) {
+                chatId = data.data.id;
+                if (config.debug) console.log('💾 保存chat_id:', chatId);
+            } else if (data.id) {
+                chatId = data.id;
+                if (config.debug) console.log('💾 保存chat_id:', chatId);
+            }
+            
+            // 提取助手回复 - 支持多种响应格式
+            let assistantReply = '';
+            
+            // 格式1: data.messages (标准格式)
+            if (data.messages && Array.isArray(data.messages)) {
+                const assistantMessages = data.messages.filter(msg => msg.role === 'assistant' && msg.type === 'answer');
+                if (assistantMessages.length > 0) {
+                    assistantReply = assistantMessages[assistantMessages.length - 1].content;
+                }
+            }
+            
+            // 格式2: data.data.messages
+            if (!assistantReply && data.data && data.data.messages) {
+                const assistantMessages = data.data.messages.filter(msg => msg.role === 'assistant');
+                if (assistantMessages.length > 0) {
+                    assistantReply = assistantMessages[assistantMessages.length - 1].content;
+                }
+            }
+            
+            // 格式3: data.content
+            if (!assistantReply && data.content) {
+                assistantReply = data.content;
+            }
+            
+            // 格式4: data.data.content
+            if (!assistantReply && data.data && data.data.content) {
+                assistantReply = data.data.content;
+            }
+            
+            if (assistantReply) {
+                addMessage(assistantReply, 'assistant');
+            } else {
+                console.error('❌ 无法提取回复内容，响应结构:', data);
+                addMessage('😕 未收到有效回复\n\n📋 调试信息（前500字符）：\n' + JSON.stringify(data, null, 2).substring(0, 500), 'error');
+            }
+        }
+    </script>
+</body>
+</html>

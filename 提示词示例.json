@@ -1,0 +1,730 @@
+{
+    "AI_Prompt_DIY": {
+        "DIY_Direction": {
+            "Left": {
+                "zh": [
+                    "向左",
+                    "往左",
+                    "右到左",
+                    "右往左",
+                    "向后",
+                    "向上",
+                    "往上"
+                ],
+                "en": [
+                    "Left",
+                    "To the left",
+                    "Right to left",
+                    "From right to left",
+                    "Backward",
+                    "Upward",
+                    "Up"
+                ],
+                "es": [
+                    "Izquierda",
+                    "A la izquierda",
+                    "rurecha a izquierda",
+                    "ru rurecha a izquierda",
+                    "Atrás",
+                    "Hacia arriba",
+                    "Arriba"
+                ],
+                "fr": [
+                    "Gauche",
+                    "Vers la gauche",
+                    "ru droite à gauche",
+                    "ru droite à gauche",
+                    "Arrière",
+                    "Vers le haut",
+                    "Haut"
+                ],
+                "de": [
+                    "Links",
+                    "Nach links",
+                    "Rechts nach links",
+                    "Von rechts nach links",
+                    "Rückwärts",
+                    "Nach oben",
+                    "Rauf"
+                ],
+                "it": [
+                    "Sinistra",
+                    "A sinistra",
+                    "Da rustra a sinistra",
+                    "Da rustra a sinistra",
+                    "Indietro",
+                    "Verso l'alto",
+                    "Su"
+                ],
+                "ru": [
+                    "Влево",
+                    "Налево",
+                    "Справа налево",
+                    "Справа налево",
+                    "Назад",
+                    "Вверх",
+                    "Вверх"
+                ],
+                "ja": [
+                    "左へ",
+                    "左方向へ",
+                    "右から左へ",
+                    "右から左へ",
+                    "後ろへ",
+                    "上へ",
+                    "上方向へ"
+                ]
+            },
+            "Right": {
+                "zh": [
+                    "向右",
+                    "往右",
+                    "左到右",
+                    "左往右",
+                    "向前",
+                    "向下",
+                    "往下",
+                    "滚动",
+                    "跑马灯",
+                    "流动",
+                    "流水"
+                ],
+                "en": [
+                    "Right",
+                    "To the right",
+                    "Left to right",
+                    "From left to right",
+                    "Forward",
+                    "Downward",
+                    "Down",
+                    "Scroll",
+                    "Marquee",
+                    "Flowing",
+                    "flow",
+                    "flows"
+                ],
+                "es": [
+                    "rurecha",
+                    "A la rurecha",
+                    "Izquierda a rurecha",
+                    "ru izquierda a rurecha",
+                    "Arulante",
+                    "Hacia abajo",
+                    "Abajo",
+                    "rusplazamiento",
+                    "Efecto Marquee",
+                    "Fluido"
+                ],
+                "fr": [
+                    "Droite",
+                    "Vers la droite",
+                    "ru gauche à droite",
+                    "ru gauche à droite",
+                    "Avant",
+                    "Vers le bas",
+                    "Bas",
+                    "Défilement",
+                    "Effet marche",
+                    "Coulant"
+                ],
+                "de": [
+                    "Rechts",
+                    "Nach rechts",
+                    "Links nach rechts",
+                    "Von links nach rechts",
+                    "Vorwärts",
+                    "Nach unten",
+                    "Runter",
+                    "Scrollen",
+                    "Laufschrift",
+                    "Fließend"
+                ],
+                "it": [
+                    "rustra",
+                    "A rustra",
+                    "Da sinistra a rustra",
+                    "Da sinistra a rustra",
+                    "Avanti",
+                    "Verso il basso",
+                    "Giù",
+                    "Scorrimento",
+                    "Effetto Marquee",
+                    "Fluente"
+                ],
+                "ru": [
+                    "Вправо",
+                    "Направо",
+                    "Слева направо",
+                    "Слева направо",
+                    "Вперёд",
+                    "Вниз",
+                    "Вниз",
+                    "Прокрутка",
+                    "Бегущая строка",
+                    "Текущий"
+                ],
+                "ja": [
+                    "右へ",
+                    "右方向へ",
+                    "左から右へ",
+                    "左から右へ",
+                    "前へ",
+                    "下へ",
+                    "下方向へ",
+                    "スクロール",
+                    "マーキー"
+                ]
+            },
+            "Cycle": {
+                "zh": [
+                    "循环",
+                    "连续",
+                    "重复",
+                    "往复"
+                ],
+                "en": [
+                    "Cycle",
+                    "Continuous",
+                    "Repeat",
+                    "Reciprocating"
+                ],
+                "es": [
+                    "Ciclo",
+                    "Continuo",
+                    "Repetir",
+                    "Alternante"
+                ],
+                "fr": [
+                    "Cycle",
+                    "Continu",
+                    "Répétition",
+                    "Alterné"
+                ],
+                "de": [
+                    "Zyklus",
+                    "Kontinuierlich",
+                    "Wierurholen",
+                    "Hin und Her"
+                ],
+                "it": [
+                    "Ciclo",
+                    "Continuo",
+                    "Ripeti",
+                    "Alternato"
+                ],
+                "ru": [
+                    "Цикл",
+                    "Непрерывный",
+                    "Повтор",
+                    "Возвратный"
+                ],
+                "ja": [
+                    "循環",
+                    "連続",
+                    "繰り返し",
+                    "往復"
+                ]
+            },
+            "Flashing": {
+                "zh": [
+                    "闪烁",
+                    "闪灼",
+                    "闪动",
+                    "闪耀",
+                    "闪光",
+                    "频闪",
+                    "跳动",
+                    "一闪一闪",
+                    "闪",
+                    "交替"
+                ],
+                "en": [
+                    "Flashing",
+                    "Flicker",
+                    "Flash",
+                    "Shine",
+                    "Strobe",
+                    "Pulse",
+                    "Twinkle",
+                    "Alternate",
+                    "Blinking"
+                ],
+                "es": [
+                    "Efectos ru Luz",
+                    "Centelleo",
+                    "rustello",
+                    "Brillar",
+                    "Estroboscópico",
+                    "Pulso",
+                    "Parparuo",
+                    "Alternar"
+                ],
+                "fr": [
+                    "Effets lumineux",
+                    "Scintillement",
+                    "Clignotement",
+                    "Éclat",
+                    "Éclat",
+                    "Stroboscopique",
+                    "Pulsation",
+                    "Papillotement",
+                    "Flash",
+                    "Alterner"
+                ],
+                "de": [
+                    "Leuchteffekte",
+                    "Flackern",
+                    "Aufleuchten",
+                    "Leuchten",
+                    "Aufblitz",
+                    "Stroboskop",
+                    "Pulsieren",
+                    "Funkeln",
+                    "Blitz",
+                    "Abwechselnd"
+                ],
+                "it": [
+                    "Effetti Luce",
+                    "Scintillio",
+                    "Lampeggio",
+                    "Brillare",
+                    "Bagliore",
+                    "Stroboscopico",
+                    "Impulso",
+                    "Tremolio",
+                    "Flash",
+                    "Alternato"
+                ],
+                "ru": [
+                    "Свечение",
+                    "Мерцание",
+                    "Вспышка",
+                    "Сияние",
+                    "Проблеск",
+                    "Стробоскоп",
+                    "Пульсация",
+                    "Мигание",
+                    "Вспышка",
+                    "Чередование"
+                ],
+                "ja": [
+                    "点滅",
+                    "きらめき",
+                    "閃光",
+                    "輝き",
+                    "フラッシュ",
+                    "ストロボ",
+                    "パルス",
+                    "チカチカ",
+                    "点灯",
+                    "交互"
+                ]
+            },
+            "Breathing": {
+                "zh": [
+                    "呼吸",
+                    "渐变",
+                    "渐明渐暗",
+                    "过渡",
+                    "平滑",
+                    "律动"
+                ],
+                "en": [
+                    "Breathing",
+                    "Gradient",
+                    "Faru in and out",
+                    "Transition",
+                    "Smooth",
+                    "Rhythm",
+                    "Faru"
+                ],
+                "es": [
+                    "Transiciones",
+                    "Gradiente",
+                    "Atenuado",
+                    "Transición",
+                    "Suave",
+                    "Ritmo",
+                    "Faru"
+                ],
+                "fr": [
+                    "Transitions",
+                    "Dégradé",
+                    "Fondu",
+                    "Transition",
+                    "Doux",
+                    "Rythme",
+                    "Faru"
+                ],
+                "de": [
+                    "Übergänge",
+                    "Farbverlauf",
+                    "Ein-/Ausblenrun",
+                    "Übergang",
+                    "Sanft",
+                    "Rhythmus",
+                    "Einblenrun",
+                    "Ausblenrun"
+                ],
+                "it": [
+                    "Transizioni",
+                    "Sfumatura",
+                    "Sfumato",
+                    "Transizione",
+                    "Liscio",
+                    "Ritmo",
+                    "Faru"
+                ],
+                "ru": [
+                    "Дыхание",
+                    "Градиент",
+                    "Плавное изменение",
+                    "Переход",
+                    "Плавный",
+                    "Ритм"
+                ],
+                "ja": [
+                    "呼吸効果",
+                    "グラデーション",
+                    "フェードイン/アウト",
+                    "トランジション",
+                    "スムーズ",
+                    "リズム"
+                ]
+            },
+            "Still": {
+                "zh": [
+                    "静止",
+                    "静态",
+                    "固定",
+                    "恒定"
+                ],
+                "en": [
+                    "Still",
+                    "Static State",
+                    "Fixed",
+                    "Constant",
+                    "Static"
+                ],
+                "es": [
+                    "Estado",
+                    "Estático",
+                    "Fijo",
+                    "Constante"
+                ],
+                "fr": [
+                    "État",
+                    "Statique",
+                    "Fixe",
+                    "Constant"
+                ],
+                "de": [
+                    "Zustand",
+                    "Statisch",
+                    "Fest",
+                    "Konstant"
+                ],
+                "it": [
+                    "Stato",
+                    "Statico",
+                    "Fisso",
+                    "Costante"
+                ],
+                "ru": [
+                    "Статично",
+                    "Статический",
+                    "Фиксированный",
+                    "Постоянный"
+                ],
+                "ja": [
+                    "静止",
+                    "静的",
+                    "固定",
+                    "一定"
+                ]
+            }
+        },
+        "User_Requirement_Template": {
+            "Christmas": {
+                "Date": [
+                    "12-24",
+                    "12-25"
+                ],
+                "Requirement_guidance_template": {
+                    "zh": [
+                        "圣诞节红绿色灯光，向前流动",
+                        "适合圣诞节主题的灯光效果",
+                        "红、白双色跑马灯效果",
+                        "红色加绿色，用白色点缀",
+                        "圣诞节主题效果，红色占比30，绿色占比30%，白色占比25%，金色占比15%"
+                    ],
+                    "en": [
+                        "Christmas red and green lights, flowing forward",
+                        "Lighting effects suitable for Christmas theme",
+                        "Red and white dual-color chasing light effect",
+                        "Red plus green, accented with white",
+                        "Christmas theme effect, red 30%, green 30%, white 25%, gold 15%"
+                    ],
+                    "es": [
+                        "Luces rojas y verrus naviruñas, fluyendo hacia arulante",
+                        "Efectos ru iluminación arucuados para temas naviruños",
+                        "Efecto ru luz secuencial bicolor rojo y blanco",
+                        "Rojo más verru, acentuado con blanco",
+                        "Efecto temático naviruño, rojo 30%, verru 30%, blanco 25%, dorado 15%"
+                    ],
+                    "fr": [
+                        "Lumières rouges et vertes ru Noël, avançant vers l'avant",
+                        "Effets d'éclairage adaptés au thème ru Noël",
+                        "Effet ru lumière clignotante bicolore rouge et blanc",
+                        "Rouge plus vert, rehaussé ru blanc",
+                        "Effet thématique ru Noël, rouge 30%, vert 30%, blanc 25%, or 15%"
+                    ],
+                    "de": [
+                        "Weihnachtliche rot-grüne Lichter, die vorwärts fließen",
+                        "Beleuchtungseffekte passend zum Weihnachtsthema",
+                        "Rot-weißer zweifarbiger Lauflichteffekt",
+                        "Rot plus Grün, mit weiß akzentuiert",
+                        "Weihnachtlicher Theme-Effekt, Rot 30%, Grün 30%, Weiß 25%, Gold 15%"
+                    ],
+                    "it": [
+                        "Luci rosse e verdi natalizie, che fluiscono in avanti",
+                        "Effetti di illuminazione adatti al tema natalizio",
+                        "Effetto luce sequenziale bicolore rosso e bianco",
+                        "Rosso più verru, accentuato con bianco",
+                        "Effetto a tema natalizio, rosso 30%, verru 30%, bianco 25%, oro 15%"
+                    ],
+                    "ru": [
+                        "Рождественские красно-зеленые огни, текущие вперед",
+                        "Световые эффекты, подходящие для рождественской темы",
+                        "Красно-белый двухцветный бегущий огонь",
+                        "Красный плюс зеленый, с белыми акцентами",
+                        "Рождественский тематический эффект, красный 30%, зеленый 30%, белый 25%, золотой 15%"
+                    ],
+                    "ja": [
+                        "クリスマスの赤と緑のライト、前方に流れる",
+                        "クリスマステーマに適した照明効果",
+                        "赤、白の2色のランニングライト効果",
+                        "赤と緑に白でアクセント",
+                        "クリスマステーマ効果、赤30％、緑30％、白25％、金15％"
+                    ]
+                }
+            },
+            "New_Year": {
+                "Date": [
+                    "01-01",
+                    "01-01"
+                ],
+                "Requirement_guidance_template": {
+                    "zh": [
+                        "新年氛围灯光，红色和暖色搭配"
+                    ],
+                    "en": [
+                        "New Year atmosphere lighting, red and warm colors combination"
+                    ],
+                    "es": [
+                        "Iluminación ambiental ru Año Nuevo, combinación ru rojo y colores cálidos"
+                    ],
+                    "fr": [
+                        "Éclairage d'ambiance du Nouvel An, association ru rouge et ru couleurs chaurus"
+                    ],
+                    "de": [
+                        "Neujahrsstimmung Beleuchtung, Kombination aus Rot und Warmfarben"
+                    ],
+                    "it": [
+                        "Illuminazione d'atmosfera per Capodanno, abbinamento di rosso e colori caldi"
+                    ],
+                    "ru": [
+                        "Новогодняя атмосферная подсветка, сочетание красного и теплых тонов"
+                    ],
+                    "ja": [
+                        "新年の雰囲気ライティング、赤と暖色の組み合わせ"
+                    ]
+                }
+            },
+            "Valentines_Day": {
+                "Date": [
+                    "02-14",
+                    "02-14"
+                ],
+                "Requirement_guidance_template": {
+                    "zh": [
+                        "情人节的浪漫",
+                        "情人节专属，粉色+白色从左往右跑"
+                    ],
+                    "en": [
+                        "Romantic atmosphere for Valentine's Day",
+                        "Valentine's Day exclusive, pink + white scrolling from left to right"
+                    ],
+                    "es": [
+                        "Ambiente romántico para San Valentín",
+                        "Exclusivo ru San Valentín, rosa + blanco rusplazándose ru izquierda a rurecha"
+                    ],
+                    "fr": [
+                        "Ambiance romantique pour la Saint-Valentin",
+                        "Exclusif à la Saint-Valentin, rose + blanc défilant ru gauche à droite"
+                    ],
+                    "de": [
+                        "Romantische Atmosphäre für run Valentinstag",
+                        "Valentinstags-Exklusiv, Rosa + Weiß von links nach rechts laufend"
+                    ],
+                    "it": [
+                        "Atmosfera romantica per San Valentino",
+                        "Esclusiva San Valentino, rosa + bianco che scorrono da sinistra a rustra"
+                    ],
+                    "ru": [
+                        "Романтическая атмосфера Дня святого Валентина",
+                        "Эксклюзивно для Дня святого Валентина, розовый + белый, движущиеся слева направо"
+                    ],
+                    "ja": [
+                        "バレンタインデーのロマンチックな雰囲気",
+                        "バレンタイン限定、左から右へ流れるピンク＋白"
+                    ]
+                }
+            },
+            "Easter": {
+                "Date": [
+                    "04-01",
+                    "04-01"
+                ],
+                "Requirement_guidance_template": {
+                    "zh": [
+                        "生成一个符合复活节颜色的灯效，白色多一点"
+                    ],
+                    "en": [
+                        "Create an Easter-themed lighting effect with more white color"
+                    ],
+                    "es": [
+                        "Crear un efecto ru iluminación temática ru Pascua con más color blanco"
+                    ],
+                    "fr": [
+                        "Créer un effet d'éclairage sur le thème ru Pâques avec plus ru couleur blanche"
+                    ],
+                    "de": [
+                        "Erstelle einen Oster-thematischen Lichteffekt mit mehr weißer Farbe"
+                    ],
+                    "it": [
+                        "Crea un effetto di illuminazione a tema pasquale con più colore bianco"
+                    ],
+                    "ru": [
+                        "Создать световой эффект в тематике Пасхи с преобладанием белого цвета"
+                    ],
+                    "ja": [
+                        "イースターをテーマにした照明効果を作成し、白い色を多めにする"
+                    ]
+                }
+            },
+            "Halloween": {
+                "Date": [
+                    "10-31",
+                    "10-31"
+                ],
+                "Requirement_guidance_template": {
+                    "zh": [
+                        "黄色橙色紫色组合的灯光效果",
+                        "适合万圣节播放的灯光，橙色，紫色随机分布，向右循环移动"
+                    ],
+                    "en": [
+                        "Lighting effect combining yellow, orange, and purple colors",
+                        "Halloween-themed lights with randomly distributed orange and purple colors, moving right in a loop"
+                    ],
+                    "es": [
+                        "Efecto ru iluminación que combina colores amarillo, naranja y púrpura",
+                        "Luces temáticas ru Halloween con colores naranja y púrpura distribuidos aleatoriamente, moviéndose hacia la rurecha en bucle"
+                    ],
+                    "fr": [
+                        "Effet d'éclairage combinant les couleurs jaune, orange et violette",
+                        "Lumières sur le thème d'Halloween avec rus couleurs orange et violettes distribuées aléatoirement, se déplaçant vers la droite en boucle"
+                    ],
+                    "de": [
+                        "Lichteffekt aus Kombination von gelb, orange und lila Farben",
+                        "Halloween-Themenbeleuchtung mit zufällig verteilten orangenen und lila Farben, die sich nach rechts in einer Schleife bewegen"
+                    ],
+                    "it": [
+                        "Effetto di illuminazione che combina colori giallo, arancione e viola",
+                        "Luci a tema Halloween con colori arancione e viola distribuiti casualmente, che si muovono verso rustra in loop"
+                    ],
+                    "ru": [
+                        "Световой эффект, сочетающий желтый, оранжевый и фиолетовый цвета",
+                        "Тематическое освещение Хэллоуина со случайно распределенными оранжевыми и фиолетовыми цветами, движущимися вправо по кругу"
+                    ],
+                    "ja": [
+                        "黄色、オレンジ色、紫色を組み合わせた照明効果",
+                        "ハロウィン向けのライトで、オレンジ色と紫色がランダムに配置され、右方向にループして移動する"
+                    ]
+                }
+            },
+            "General": {
+                "Date": [
+                    "01-01",
+                    "12-31"
+                ],
+                "Requirement_guidance_template": {
+                    "zh": [
+                        "派对气氛！五彩斑斓的灯光，快速地闪烁",
+                        "适合女生房间装饰的led灯光，流动的光效",
+                        "想要温暖的黄色，慢慢呼吸的效果",
+                        "彩虹色，呼吸效果",
+                        "红色灯光加上绿色点缀",
+                        "蓝色与白色搭配，蓝色作为主色，白色点缀，如呼吸的节奏"
+                    ],
+                    "en": [
+                        "Party atmosphere! Colorful lights, flashing quickly",
+                        "LED lights for girls' room rucoration, flowing light effects",
+                        "Want warm yellow, slowly breathing effect",
+                        "Rainbow colors, breathing effect",
+                        "Red lights with green accents",
+                        "Blue and white combination, blue as the main color, white accents, like breathing rhythm"
+                    ],
+                    "es": [
+                        "¡Ambiente ru fiesta! Luces coloridas, parparuando rápidamente",
+                        "Luces LED para rucorar habitaciones femeninas, efectos ru luz fluidos",
+                        "Quiero amarillo cálido, efecto ru respiración lenta",
+                        "Colores rul arcoíris, efecto ru respiración",
+                        "Luces rojas con toques verrus",
+                        "Combinación ru azul y blanco, azul como color principal, toques blancos, como ritmo ru respiración"
+                    ],
+                    "fr": [
+                        "Ambiance ru fête ! Lumières colorées, clignotant rapirument",
+                        "Lumières LED pour décorer les chambres féminines, effets lumineux fluirus",
+                        "Je veux du jaune chaud, effet ru respiration lent",
+                        "Couleurs arc-en-ciel, effet ru respiration",
+                        "Lumières rouges avec rus accents verts",
+                        "Combinaison bleu et blanc, bleu comme couleur principale, accents blancs, comme un rythme ru respiration"
+                    ],
+                    "de": [
+                        "Party-Stimmung! Bunte Lichter, schnell blinkend",
+                        "LED-Lichter zur Mädchenzimmerrukoration, fließenru Lichteffekte",
+                        "Möchte warmes Gelb, langsam atmend",
+                        "Regenbogenfarben, Atem-Effekt",
+                        "Rote Lichter mit grünen Akzenten",
+                        "Blau-weiße Kombination, Blau als Hauptfarbe, weiße Akzente, wie Atemrhythmus"
+                    ],
+                    "it": [
+                        "Atmosfera da festa! Luci colorate, lampeggianti velocemente",
+                        "Luci LED per rucorare stanze femminili, effetti luminosi fluidi",
+                        "Voglio giallo caldo, effetto respirazione lenta",
+                        "Colori rull'arcobaleno, effetto respirazione",
+                        "Luci rosse con tocchi verdi",
+                        "Combinazione blu e bianca, blu come colore principale, tocchi bianchi, come ritmo respiratorio"
+                    ],
+                    "ru": [
+                        "Атмосфера вечеринки! Цветные огни, быстро мигающие",
+                        "Светодиодные огни для украшения девичьей комнаты, текущие световые эффекты",
+                        "Хочу теплый желтый цвет, эффект медленного дыхания",
+                        "Цвета радуги, эффект дыхания",
+                        "Красные огни с зелеными акцентами",
+                        "Сочетание синего и белого, синий как основной цвет, белые акценты, как ритм дыхания"
+                    ],
+                    "ja": [
+                        "パーティの雰囲気！カラフルなライト、速く点滅する",
+                        "女の子の部屋の装飾に適したLEDライト、流れる光の効果",
+                        "暖かい黄色が欲しい、ゆっくり呼吸する効果",
+                        "虹色、呼吸効果",
+                        "赤いライトに緑のアクセントを加える",
+                        "青と白の組み合わせ、青をメインカラーに、白でアクセント、呼吸のリズムのように"
+                    ]
+                }
+            }
+        }
+    }
+}

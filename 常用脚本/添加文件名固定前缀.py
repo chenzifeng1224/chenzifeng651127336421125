@@ -7,10 +7,10 @@ import os
 
 
 # 要修改的文件夹路径
-folder_path = r"D:/文件/gif_Loca/34/"
+folder_path = r"D:/File/downloads/260"
 
 # 要修改的前缀字符
-prefix = "new"
+prefix = "inParallel40_"
 
 # 遍历文件夹内的所有文件
 for file in os.listdir(folder_path):
